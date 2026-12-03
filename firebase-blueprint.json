@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, selected school grade, total score, preferences, and last studied lesson.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the student" },
+        "displayName": { "type": "string", "description": "Student display name" },
+        "selectedGrade": { "type": "integer", "description": "Current school grade from 1 to 11" },
+        "totalPoints": { "type": "integer", "description": "Cumulative XP / study points" },
+        "streakDays": { "type": "integer", "description": "Active study streak in days" },
+        "darkModeEnabled": { "type": "boolean", "description": "Dark theme preference" },
+        "soundEnabled": { "type": "boolean", "description": "Feedback sound preference" },
+        "lastLessonId": { "type": "string", "description": "ID of last opened lesson for resume flow" },
+        "lastSubjectId": { "type": "string", "description": "ID of last opened subject for resume flow" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "displayName", "selectedGrade", "totalPoints", "streakDays", "darkModeEnabled", "soundEnabled", "createdAt", "updatedAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Completion status and practice score for a specific lesson.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "lessonId": { "type": "string", "description": "Lesson identifier" },
+        "subjectId": { "type": "string", "description": "Parent subject identifier" },
+        "completed": { "type": "boolean", "description": "Whether the lesson is completed" },
+        "practiceScore": { "type": "integer", "description": "Practice percentage score 0..100" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "lessonId", "subjectId", "completed", "practiceScore", "createdAt", "updatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Recorded score and details of a completed quiz session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "subjectId": { "type": "string", "description": "Subject ID or 'all'" },
+        "subjectTitle": { "type": "string", "description": "Human-readable subject title" },
+        "topicTitle": { "type": "string", "description": "Topic or test mode title" },
+        "difficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"], "description": "Difficulty tier" },
+        "grade": { "type": "integer", "description": "Grade level (0 for mixed)" },
+        "score": { "type": "integer", "description": "Number of correct answers" },
+        "totalQuestions": { "type": "integer", "description": "Total questions in attempt" },
+        "percentage": { "type": "integer", "description": "Percentage score 0..100" },
+        "pointsEarned": { "type": "integer", "description": "Points awarded" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "subjectId", "subjectTitle", "topicTitle", "difficulty", "grade", "score", "totalQuestions", "percentage", "pointsEarned", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Student note with color card styling, searchability, and pin toggle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Note title" },
+        "content": { "type": "string", "description": "Note body text" },
+        "subjectTag": { "type": "string", "description": "Associated subject tag" },
+        "colorKey": { "type": "string", "enum": ["SKY", "VIOLET", "AMBER", "EMERALD", "CORAL", "INDIGO"], "description": "Card color theme key" },
+        "pinned": { "type": "boolean", "description": "Whether the note is pinned" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "title", "content", "subjectTag", "colorKey", "pinned", "createdAt", "updatedAt"]
+    },
+    "HomeworkTask": {
+      "title": "HomeworkTask",
+      "description": "Homework planner task with completion tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Homework task description" },
+        "subjectTitle": { "type": "string", "description": "Subject name" },
+        "dueDateLabel": { "type": "string", "description": "Formatted due date label" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Task priority" },
+        "completed": { "type": "boolean", "description": "Completion flag" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "title", "subjectTitle", "dueDateLabel", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "CalcHistoryEntry": {
+      "title": "CalcHistoryEntry",
+      "description": "Saved calculation expression and evaluated result.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "expression": { "type": "string", "description": "Math expression" },
+        "result": { "type": "string", "description": "Calculated value" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "expression", "result", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student profile and study preferences scoped to userId"
+    },
+    "/users/{userId}/lessonProgress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Lesson completion records scoped to userId"
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Completed quiz result history scoped to userId"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Student color-coded notes scoped to userId"
+    },
+    "/users/{userId}/homework/{taskId}": {
+      "schema": { "$ref": "#/entities/HomeworkTask" },
+      "description": "Homework planner tasks scoped to userId"
+    },
+    "/users/{userId}/calcHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/CalcHistoryEntry" },
+      "description": "Calculator history entries scoped to userId"
+    }
+  }
+}

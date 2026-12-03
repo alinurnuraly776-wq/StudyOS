@@ -1,0 +1,6 @@
+{
+  "name": "StudyOS",
+  "description": "Образовательная платформа для школьников с уроками, тестами по 12 предметам, разделом алгебры, калькулятором, заметками, учебными инструментами и ИИ-помощником.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
