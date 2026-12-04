@@ -125,6 +125,54 @@ fun QuizCenterScreen(
             }
         }
 
+        // Quick test modes
+        item {
+            Text("Дополнительные режимы", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    QuickModeCard(
+                        title = "Блиц-марафон",
+                        subtitle = "20 случайных вопросов",
+                        accent = OrangeTertiary,
+                        onClick = {
+                            onStartQuiz("all", null, "Блиц-марафон • Все предметы", QuizDifficulty.EASY, 0, 20)
+                        }
+                    )
+                }
+                item {
+                    QuickModeCard(
+                        title = "Экзамен ЕНТ / ОГЭ",
+                        subtitle = "30 заданий (средний)",
+                        accent = SkyBluePrimary,
+                        onClick = {
+                            onStartQuiz("all", null, "Экзамен ЕНТ / ОГЭ", QuizDifficulty.MEDIUM, 0, 30)
+                        }
+                    )
+                }
+                item {
+                    QuickModeCard(
+                        title = "Олимпиадный вызов",
+                        subtitle = "15 сложных задач",
+                        accent = VioletSecondary,
+                        onClick = {
+                            onStartQuiz("all", null, "Олимпиадный вызов", QuizDifficulty.HARD, 0, 15)
+                        }
+                    )
+                }
+                item {
+                    QuickModeCard(
+                        title = "Алгебра-микс 50",
+                        subtitle = "50 уникальных примеров",
+                        accent = EmeraldGreen,
+                        onClick = {
+                            onStartQuiz("algebra", null, "Алгебра-микс • 50 задач", QuizDifficulty.MEDIUM, 0, 50)
+                        }
+                    )
+                }
+            }
+        }
+
         // Subject selector
         item {
             Text("1. Выбери предмет", style = MaterialTheme.typography.titleMedium)
@@ -574,6 +622,46 @@ private fun ActiveQuizScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun QuickModeCard(
+    title: String,
+    subtitle: String,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        modifier = Modifier
+            .width(196.dp)
+            .clickable(onClick = onClick)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Surface(
+                color = accent.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = "Режим",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accent,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

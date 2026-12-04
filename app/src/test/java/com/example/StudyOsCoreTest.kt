@@ -3,6 +3,7 @@ package com.example
 import com.example.core.CalculatorEngine
 import com.example.data.curriculum.AlgebraQuestionEngine
 import com.example.data.curriculum.AlgebraTopic
+import com.example.data.curriculum.FlashcardsAndFormulasCatalog
 import com.example.data.curriculum.QuestionBank
 import com.example.data.curriculum.SubjectsCatalog
 import com.example.data.curriculum.UnitCategory
@@ -31,12 +32,18 @@ class StudyOsCoreTest {
     }
 
     @Test
-    fun curriculumHasAll12SubjectsAndAtLeast500CuratedQuestions() {
+    fun curriculumHasAll12SubjectsAndExpandedQuestionBank() {
         assertEquals(12, SubjectsCatalog.subjects.size)
         assertTrue(
-            "Expected >= 500 curated questions, got ${QuestionBank.curatedCount}",
-            QuestionBank.curatedCount >= 500
+            "Expected >= 40 lessons, got ${SubjectsCatalog.lessons.size}",
+            SubjectsCatalog.lessons.size >= 40
         )
+        assertTrue(
+            "Expected >= 720 curated questions, got ${QuestionBank.curatedCount}",
+            QuestionBank.curatedCount >= 720
+        )
+        assertTrue(FlashcardsAndFormulasCatalog.flashcards.size >= 30)
+        assertTrue(FlashcardsAndFormulasCatalog.formulas.size >= 12)
 
         QuestionBank.curatedQuestions.forEach { q ->
             assertEquals("Question ${q.id} must have 4 options", 4, q.options.size)

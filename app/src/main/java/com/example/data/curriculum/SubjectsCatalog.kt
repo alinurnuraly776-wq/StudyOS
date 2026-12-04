@@ -442,7 +442,7 @@ object SubjectsCatalog {
                 PracticeTask("p_cs_1", "Чему равно двоичное число 1100₂ в десятичной системе?", listOf("10", "12", "14", "8"), 1, "1·8 + 1·4 + 0·2 + 0·1", listOf("8 + 4 = 12"))
             )
         )
-    )
+    ) + ExtraLessonsCatalog.lessons
 
     fun lessonsForSubject(subjectId: String): List<LessonContent> =
         lessons.filter { it.subjectId == subjectId }

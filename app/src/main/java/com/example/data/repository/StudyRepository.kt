@@ -33,7 +33,7 @@ import kotlinx.coroutines.tasks.await
 class StudyRepository(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth = Firebase.auth
-) {
+) : StudyDataRepository {
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
             context.applicationContext.getString(R.string.firestore_database_id)
@@ -57,7 +57,7 @@ class StudyRepository(
         throw error
     }
 
-    suspend fun ensureUserProfile(userId: String, defaultDisplayName: String): Result<Unit> {
+    override suspend fun ensureUserProfile(userId: String, defaultDisplayName: String): Result<Unit> {
         val docPath = "users/$userId"
         return try {
             val uid = requireUserId()
@@ -88,7 +88,7 @@ class StudyRepository(
         }
     }
 
-    fun observeProfile(userId: String): Flow<UserProfile?> = flow {
+    override fun observeProfile(userId: String): Flow<UserProfile?> = flow {
         val uid = requireUserId()
         check(uid == userId)
         val path = "users/$uid"
@@ -102,7 +102,7 @@ class StudyRepository(
         )
     }
 
-    fun observeLessonProgress(userId: String): Flow<List<LessonProgress>> = flow {
+    override fun observeLessonProgress(userId: String): Flow<List<LessonProgress>> = flow {
         val uid = requireUserId()
         check(uid == userId)
         val path = "users/$uid/lessonProgress"
@@ -116,7 +116,7 @@ class StudyRepository(
         )
     }
 
-    fun observeQuizResults(userId: String): Flow<List<QuizResultRecord>> = flow {
+    override fun observeQuizResults(userId: String): Flow<List<QuizResultRecord>> = flow {
         val uid = requireUserId()
         check(uid == userId)
         val path = "users/$uid/quizResults"
@@ -131,7 +131,7 @@ class StudyRepository(
         )
     }
 
-    fun observeNotes(userId: String): Flow<List<StudyNote>> = flow {
+    override fun observeNotes(userId: String): Flow<List<StudyNote>> = flow {
         val uid = requireUserId()
         check(uid == userId)
         val path = "users/$uid/notes"
@@ -149,7 +149,7 @@ class StudyRepository(
         )
     }
 
-    fun observeHomework(userId: String): Flow<List<HomeworkTask>> = flow {
+    override fun observeHomework(userId: String): Flow<List<HomeworkTask>> = flow {
         val uid = requireUserId()
         check(uid == userId)
         val path = "users/$uid/homework"
@@ -167,7 +167,7 @@ class StudyRepository(
         )
     }
 
-    fun observeCalcHistory(userId: String): Flow<List<CalcHistoryEntry>> = flow {
+    override fun observeCalcHistory(userId: String): Flow<List<CalcHistoryEntry>> = flow {
         val uid = requireUserId()
         check(uid == userId)
         val path = "users/$uid/calcHistory"
@@ -183,12 +183,12 @@ class StudyRepository(
         )
     }
 
-    suspend fun updateGradeAndPreferences(
+    override suspend fun updateGradeAndPreferences(
         userId: String,
-        selectedGrade: Int? = null,
-        darkModeEnabled: Boolean? = null,
-        soundEnabled: Boolean? = null,
-        displayName: String? = null
+        selectedGrade: Int?,
+        darkModeEnabled: Boolean?,
+        soundEnabled: Boolean?,
+        displayName: String?
     ): Result<Unit> {
         val path = "users/$userId"
         return try {
@@ -213,7 +213,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun recordLastOpenedLesson(userId: String, subjectId: String, lessonId: String): Result<Unit> {
+    override suspend fun recordLastOpenedLesson(userId: String, subjectId: String, lessonId: String): Result<Unit> {
         val path = "users/$userId"
         return try {
             val uid = requireUserId()
@@ -234,7 +234,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun markLessonCompleted(
+    override suspend fun markLessonCompleted(
         userId: String,
         lessonId: String,
         subjectId: String,
@@ -286,7 +286,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun saveQuizResult(
+    override suspend fun saveQuizResult(
         userId: String,
         subjectId: String,
         subjectTitle: String,
@@ -340,7 +340,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun saveNote(
+    override suspend fun saveNote(
         userId: String,
         noteId: String?,
         title: String,
@@ -393,7 +393,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun toggleNotePin(userId: String, noteId: String, pinned: Boolean): Result<Unit> {
+    override suspend fun toggleNotePin(userId: String, noteId: String, pinned: Boolean): Result<Unit> {
         val path = "users/$userId/notes/$noteId"
         return try {
             val uid = requireUserId()
@@ -413,7 +413,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun deleteNote(userId: String, noteId: String): Result<Unit> {
+    override suspend fun deleteNote(userId: String, noteId: String): Result<Unit> {
         val path = "users/$userId/notes/$noteId"
         return try {
             val uid = requireUserId()
@@ -428,7 +428,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun addHomework(
+    override suspend fun addHomework(
         userId: String,
         title: String,
         subjectTitle: String,
@@ -462,7 +462,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun toggleHomeworkCompleted(userId: String, taskId: String, completed: Boolean): Result<Unit> {
+    override suspend fun toggleHomeworkCompleted(userId: String, taskId: String, completed: Boolean): Result<Unit> {
         val path = "users/$userId/homework/$taskId"
         return try {
             val uid = requireUserId()
@@ -482,7 +482,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun deleteHomework(userId: String, taskId: String): Result<Unit> {
+    override suspend fun deleteHomework(userId: String, taskId: String): Result<Unit> {
         val path = "users/$userId/homework/$taskId"
         return try {
             val uid = requireUserId()
@@ -497,7 +497,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun saveCalcHistory(userId: String, expression: String, result: String): Result<Unit> {
+    override suspend fun saveCalcHistory(userId: String, expression: String, result: String): Result<Unit> {
         val path = "users/$userId/calcHistory"
         return try {
             val uid = requireUserId()
@@ -520,7 +520,7 @@ class StudyRepository(
         }
     }
 
-    suspend fun clearCalcHistory(userId: String): Result<Unit> {
+    override suspend fun clearCalcHistory(userId: String): Result<Unit> {
         val path = "users/$userId/calcHistory"
         return try {
             val uid = requireUserId()

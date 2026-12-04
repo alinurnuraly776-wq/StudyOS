@@ -8,7 +8,8 @@ object QuestionBank {
         QuestionsAlgebraGeometryMath.questions +
             QuestionsPhysicsChemBio.questions +
             QuestionsHistoryGeo.questions +
-            QuestionsLanguagesCs.questions
+            QuestionsLanguagesCs.questions +
+            QuestionsExtraTests.questions
     }
 
     val curatedCount: Int

@@ -24,11 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -80,6 +80,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
 import com.example.data.curriculum.SubjectsCatalog
+import com.example.data.local.LocalAuthService
+import com.example.data.local.LocalStudyRepository
+import com.example.data.local.StudyLocalDatabase
 import com.example.data.model.QuizDifficulty
 import com.example.data.model.UserProfile
 import com.example.data.repository.AiTutorRepository
@@ -101,6 +104,23 @@ import com.example.ui.theme.StudyOsTheme
 import com.example.ui.theme.SunnyAmber
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
+
+sealed interface StudySession {
+    val uid: String
+    val displayName: String
+
+    data class GoogleCloudSession(
+        override val uid: String,
+        override val displayName: String
+    ) : StudySession
+
+    data class LocalDeviceSession(
+        override val uid: String,
+        val username: String,
+        override val displayName: String
+    ) : StudySession
+}
 
 enum class MainTab(
     val label: String,
@@ -108,7 +128,7 @@ enum class MainTab(
     val testTag: String
 ) {
     HOME("Главная", Icons.Filled.Home, "nav_home"),
-    STUDY("Учёба", Icons.Filled.MenuBook, "nav_study"),
+    STUDY("Учёба", Icons.AutoMirrored.Filled.MenuBook, "nav_study"),
     QUIZZES("Тесты", Icons.Filled.Quiz, "nav_quizzes"),
     TOOLS("Сервисы", Icons.Filled.Build, "nav_tools"),
     AI_TUTOR("ИИ-Чат", Icons.Filled.AutoAwesome, "nav_ai")
@@ -116,19 +136,42 @@ enum class MainTab(
 
 @Composable
 fun AppContent() {
-    val authFlow = remember { Firebase.auth.authStateFlow() }
-    val currentUser by authFlow.collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
+    val context = LocalContext.current
+    val appContext = context.applicationContext
+    val localDb = remember(appContext) { StudyLocalDatabase.getInstance(appContext) }
+    val localAuthService = remember(appContext, localDb) {
+        LocalAuthService(appContext, localDb.studyLocalDao())
+    }
 
-    val activeUser = currentUser
-    if (activeUser == null) {
+    val firebaseAuthFlow = remember { Firebase.auth.authStateFlow() }
+    val firebaseUser by firebaseAuthFlow.collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
+    val localUser by localAuthService.activeSessionFlow.collectAsStateWithLifecycle(initialValue = null)
+
+    val activeSession: StudySession? = when {
+        firebaseUser != null -> StudySession.GoogleCloudSession(
+            uid = firebaseUser!!.uid,
+            displayName = firebaseUser!!.displayName ?: "Ученик"
+        )
+        localUser != null -> StudySession.LocalDeviceSession(
+            uid = localUser!!.userId,
+            username = localUser!!.username,
+            displayName = localUser!!.displayName
+        )
+        else -> null
+    }
+
+    if (activeSession == null) {
         StudyOsTheme(darkTheme = false) {
-            AuthScreen(onAuthSuccess = {})
+            AuthScreen(
+                localAuthService = localAuthService,
+                onAuthSuccess = {}
+            )
         }
     } else {
-        key(activeUser.uid) {
+        key(activeSession.uid) {
             StudyOsAuthenticatedShell(
-                currentUserId = activeUser.uid,
-                defaultDisplayName = activeUser.displayName ?: "Ученик"
+                session = activeSession,
+                localAuthService = localAuthService
             )
         }
     }
@@ -137,20 +180,26 @@ fun AppContent() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudyOsAuthenticatedShell(
-    currentUserId: String,
-    defaultDisplayName: String
+    session: StudySession,
+    localAuthService: LocalAuthService
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val viewModel: StudyOsViewModel = viewModel(
-        key = currentUserId,
+        key = session.uid,
         factory = viewModelFactory {
             initializer {
+                val repo = when (session) {
+                    is StudySession.GoogleCloudSession -> StudyRepository(appContext)
+                    is StudySession.LocalDeviceSession -> LocalStudyRepository(
+                        StudyLocalDatabase.getInstance(appContext).studyLocalDao()
+                    )
+                }
                 StudyOsViewModel(
-                    repository = StudyRepository(appContext),
+                    repository = repo,
                     aiRepository = AiTutorRepository(),
-                    currentUserId = currentUserId,
-                    defaultDisplayName = defaultDisplayName
+                    currentUserId = session.uid,
+                    defaultDisplayName = session.displayName
                 )
             }
         }
@@ -479,8 +528,9 @@ private fun StudyOsAuthenticatedShell(
 
         if (showSettingsDialog) {
             ProfileSettingsDialog(
+                session = session,
                 profile = profile,
-                defaultDisplayName = defaultDisplayName,
+                localAuthService = localAuthService,
                 onSelectGrade = viewModel::setSelectedGrade,
                 onToggleDarkMode = viewModel::toggleDarkMode,
                 onDismiss = { showSettingsDialog = false }
@@ -491,8 +541,9 @@ private fun StudyOsAuthenticatedShell(
 
 @Composable
 private fun ProfileSettingsDialog(
+    session: StudySession,
     profile: UserProfile?,
-    defaultDisplayName: String,
+    localAuthService: LocalAuthService,
     onSelectGrade: (Int) -> Unit,
     onToggleDarkMode: (Boolean) -> Unit,
     onDismiss: () -> Unit
@@ -502,6 +553,10 @@ private fun ProfileSettingsDialog(
     val credentialManager = remember { CredentialManager.create(context) }
     val currentGrade = profile?.selectedGrade ?: 8
     val darkEnabled = profile?.darkModeEnabled == true
+    val accountSubtitle = when (session) {
+        is StudySession.GoogleCloudSession -> "Облачный профиль (Google)"
+        is StudySession.LocalDeviceSession -> "Профиль ученика (без Gmail)"
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -520,14 +575,19 @@ private fun ProfileSettingsDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = (profile?.displayName ?: defaultDisplayName).take(1).uppercase(),
+                            text = (profile?.displayName ?: session.displayName).take(1).uppercase(),
                             style = MaterialTheme.typography.titleLarge,
                             color = SkyBluePrimary,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Column {
-                        Text(profile?.displayName ?: defaultDisplayName, style = MaterialTheme.typography.titleMedium)
+                        Text(profile?.displayName ?: session.displayName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            accountSubtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SkyBluePrimary
+                        )
                         Text(
                             "Набрано баллов: ${profile?.totalPoints ?: 0}",
                             style = MaterialTheme.typography.bodySmall,
@@ -569,7 +629,12 @@ private fun ProfileSettingsDialog(
                 Button(
                     onClick = {
                         onDismiss()
-                        signOutStudyOs(credentialManager, scope)
+                        when (session) {
+                            is StudySession.GoogleCloudSession -> signOutStudyOs(credentialManager, scope)
+                            is StudySession.LocalDeviceSession -> scope.launch {
+                                localAuthService.signOutLocal()
+                            }
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = CoralRed, contentColor = Color.White),
                     shape = RoundedCornerShape(14.dp),

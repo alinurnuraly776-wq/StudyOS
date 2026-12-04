@@ -18,28 +18,35 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -49,12 +56,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.ClearCredentialStateRequest
@@ -62,11 +70,11 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.local.LocalAuthService
 import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.OrangeTertiary
 import com.example.ui.theme.SkyBluePrimary
-import com.example.ui.theme.VioletSecondary
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -195,12 +203,20 @@ fun signOutStudyOs(
 
 @Composable
 fun AuthScreen(
+    localAuthService: LocalAuthService,
     onAuthSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember { CredentialManager.create(context) }
-    var isLoading by remember { mutableStateOf(false) }
+    val savedProfiles by localAuthService.savedProfilesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var selectedGrade by remember { mutableIntStateOf(8) }
+
+    var isLocalLoading by remember { mutableStateOf(false) }
+    var isGoogleLoading by remember { mutableStateOf(false) }
     var isCheckingAuto by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -239,39 +255,58 @@ fun AuthScreen(
                 .widthIn(max = 560.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_hero_study),
                 contentDescription = "Иллюстрация учебной платформы StudyOS",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
-                    .clip(RoundedCornerShape(28.dp)),
+                    .height(145.dp)
+                    .clip(RoundedCornerShape(24.dp)),
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
             Text(
                 text = "Добро пожаловать в StudyOS",
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             Text(
-                text = "Яркая школьная платформа для 1–11 классов: уроки, алгебра, 500+ тестов, заметки, инструменты и ИИ-помощник.",
-                style = MaterialTheme.typography.bodyLarge,
+                text = "Вход без Gmail, почты и паролей — просто введи имя, фамилию и класс!",
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            if (savedProfiles.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text("Быстрый выбор профиля:", style = MaterialTheme.typography.labelLarge)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(savedProfiles, key = { it.userId }) { saved ->
+                            AssistChip(
+                                onClick = {
+                                    isLocalLoading = true
+                                    scope.launch {
+                                        localAuthService.switchToSavedProfile(saved.userId)
+                                            .onSuccess { onAuthSuccess() }
+                                            .onFailure { err -> errorMessage = err.message }
+                                        isLocalLoading = false
+                                    }
+                                },
+                                label = { Text("${saved.displayName} (${saved.selectedGrade} кл)") }
+                            )
+                        }
+                    }
+                }
+            }
 
             Card(
                 shape = RoundedCornerShape(24.dp),
@@ -280,152 +315,183 @@ fun AuthScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    FeatureHighlightRow(
-                        icon = Icons.Filled.MenuBook,
-                        color = SkyBluePrimary,
-                        title = "12 школьных предметов и раздел Алгебры",
-                        subtitle = "Теория, пошаговые разборы и тренажёры"
-                    )
-                    FeatureHighlightRow(
-                        icon = Icons.Filled.Quiz,
-                        color = VioletSecondary,
-                        title = "Библиотека 500+ тестов и аналитика",
-                        subtitle = "История попыток, баллы и прогресс уроков"
-                    )
-                    FeatureHighlightRow(
-                        icon = Icons.Filled.Calculate,
-                        color = OrangeTertiary,
-                        title = "Заметки, калькулятор, таймер и планер",
-                        subtitle = "Надёжное облачное сохранение в аккаунте"
-                    )
-                    FeatureHighlightRow(
-                        icon = Icons.Filled.AutoAwesome,
-                        color = EmeraldGreen,
-                        title = "ИИ-репетитор Gemini",
-                        subtitle = "Помощь с темами и задачами 24/7"
-                    )
-                }
-            }
-
-            if (errorMessage != null) {
-                Spacer(modifier = Modifier.height(14.dp))
-                Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
                     Text(
-                        text = errorMessage.orEmpty(),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
+                        text = "Кто учится сегодня?",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = SkyBluePrimary
                     )
+
+                    OutlinedTextField(
+                        value = firstName,
+                        onValueChange = { firstName = it; errorMessage = null },
+                        label = { Text("Имя") },
+                        placeholder = { Text("Например: Алинур") },
+                        leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("first_name_input")
+                    )
+
+                    OutlinedTextField(
+                        value = lastName,
+                        onValueChange = { lastName = it; errorMessage = null },
+                        label = { Text("Фамилия") },
+                        placeholder = { Text("Например: Нуралы") },
+                        leadingIcon = { Icon(Icons.Filled.Badge, contentDescription = null) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Done
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("last_name_input")
+                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Класс", style = MaterialTheme.typography.labelLarge)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items((1..11).toList()) { grade ->
+                                FilterChip(
+                                    selected = grade == selectedGrade,
+                                    onClick = { selectedGrade = grade },
+                                    label = { Text("$grade кл") },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = EmeraldGreen,
+                                        selectedLabelColor = Color.White
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                    if (errorMessage != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = errorMessage.orEmpty(),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            errorMessage = null
+                            isLocalLoading = true
+                            scope.launch {
+                                val res = localAuthService.enterWithFullName(
+                                    firstName = firstName,
+                                    lastName = lastName,
+                                    grade = selectedGrade
+                                )
+                                isLocalLoading = false
+                                res.onSuccess { onAuthSuccess() }
+                                    .onFailure { err -> errorMessage = err.message ?: "Ошибка входа" }
+                            }
+                        },
+                        enabled = !isLocalLoading && !isGoogleLoading,
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SkyBluePrimary,
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .testTag("local_auth_submit_button")
+                    ) {
+                        if (isLocalLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = Color.White,
+                                strokeWidth = 2.5.dp
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text("Открываем...", fontWeight = FontWeight.Bold)
+                        } else {
+                            Text(
+                                text = "Войти и учиться",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f))
+                Text(
+                    text = "или облачный вход",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                HorizontalDivider(modifier = Modifier.weight(1f))
+            }
 
-            Button(
+            OutlinedButton(
                 onClick = {
                     errorMessage = null
-                    isLoading = true
+                    isGoogleLoading = true
                     onGoogleSignInClicked(
                         context = context,
                         credentialManager = credentialManager,
                         onAuthSuccess = {
-                            isLoading = false
+                            isGoogleLoading = false
                             onAuthSuccess()
                         },
                         onAuthError = { msg ->
-                            isLoading = false
+                            isGoogleLoading = false
                             errorMessage = msg
                         },
                         scope = scope,
                         onAuthCancelled = {
-                            isLoading = false
+                            isGoogleLoading = false
                         }
                     )
                 },
-                enabled = !isLoading && !isCheckingAuto,
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SkyBluePrimary,
-                    contentColor = Color.White
-                ),
+                enabled = !isLocalLoading && !isGoogleLoading && !isCheckingAuto,
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(58.dp)
+                    .height(52.dp)
                     .testTag("google_sign_in_button")
             ) {
-                if (isLoading || isCheckingAuto) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = Color.White,
-                        strokeWidth = 2.5.dp
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = if (isCheckingAuto) "Проверяем вход..." else "Входим...",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                if (isGoogleLoading || isCheckingAuto) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(if (isCheckingAuto) "Проверяем Google..." else "Входим через Google...")
                 } else {
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp)
+                        tint = SkyBluePrimary,
+                        modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "Войти через Google",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Войти через Google (для облака)")
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun FeatureHighlightRow(
-    icon: ImageVector,
-    color: Color,
-    title: String,
-    subtitle: String
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-        Column {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

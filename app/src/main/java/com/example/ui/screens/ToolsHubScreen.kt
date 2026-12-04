@@ -32,11 +32,14 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
@@ -97,6 +100,9 @@ enum class ToolDestination(
     val accent: Color
 ) {
     HUB("Инструменты", "Все учебные помощники", Icons.Filled.Calculate, SkyBluePrimary),
+    STUDY_BOTS("Боты-помощники", "Решатели задач без ИИ (офлайн)", Icons.Filled.SmartToy, SkyBluePrimary),
+    FLASHCARDS("Флеш-карточки", "Карточки для запоминания", Icons.Filled.Style, EmeraldGreen),
+    FORMULAS("Формулы и шпаргалки", "Сборник правил по 12 предметам", Icons.Filled.Functions, VioletSecondary),
     CALCULATOR("Калькулятор", "Выражения, скобки, % и история", Icons.Filled.Calculate, SkyBluePrimary),
     NOTES("Заметки", "Цветные конспекты и поиск", Icons.Filled.Description, VioletSecondary),
     MULTIPLICATION("Таблица умножения", "Таблица 1–12 и тренажёр", Icons.Filled.GridOn, EmeraldGreen),
@@ -145,6 +151,15 @@ fun ToolsRouterScreen(
             pendingHomeworkCount = homework.count { !it.completed },
             notesCount = notes.size,
             onSelectTool = onSelectTool
+        )
+        ToolDestination.STUDY_BOTS -> OfflineStudyBotsTool(
+            onBack = { onSelectTool(ToolDestination.HUB) }
+        )
+        ToolDestination.FLASHCARDS -> FlashcardsTool(
+            onBack = { onSelectTool(ToolDestination.HUB) }
+        )
+        ToolDestination.FORMULAS -> FormulasSheetTool(
+            onBack = { onSelectTool(ToolDestination.HUB) }
         )
         ToolDestination.CALCULATOR -> CalculatorScreen(
             expression = calcExpression,

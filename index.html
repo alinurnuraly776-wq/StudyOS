@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyOS — Образовательная платформа для школьников</title>
+  <style>
+    :root {
+      --bg: #f3f7ff;
+      --surface: #ffffff;
+      --surface-2: #eaf1ff;
+      --text: #0f172a;
+      --muted: #52607a;
+      --border: #dce7fa;
+      --sky: #0ea5e9;
+      --blue: #2563eb;
+      --violet: #7c3aed;
+      --orange: #f97316;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --shadow: 0 10px 28px rgba(37, 99, 235, 0.09);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: linear-gradient(160deg, #eef5ff 0%, #f8fbff 55%, #f4f1ff 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(14,165,233,0.18), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(124,58,237,0.16), transparent 42%),
+        radial-gradient(circle at 75% 85%, rgba(16,185,129,0.15), transparent 38%),
+        #f3f7ff;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 22px 55px rgba(37, 99, 235, 0.14);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--sky), var(--violet));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+    .auth-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .auth-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #f9fbff;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+      background: #fff;
+    }
+
+    .grade-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pill {
+      min-width: 44px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #f8fbff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .pill:hover { border-color: var(--sky); }
+    .pill.active {
+      background: linear-gradient(135deg, var(--sky), var(--blue));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(14,165,233,0.28);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .18s, opacity .15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky), var(--blue));
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.24);
+    }
+    .btn-violet { background: linear-gradient(135deg, var(--violet), #5b21b6); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, var(--green), #059669); color: #fff; }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #ea580c); color: #fff; }
+    .btn-soft {
+      background: var(--surface-2);
+      color: var(--blue);
+      border: 1px solid var(--border);
+    }
+    .btn-block { width: 100%; }
+
+    .saved-profiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .profile-chip {
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: #eef6ff;
+      border: 1px solid #cfe2ff;
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all .15s;
+    }
+    .nav-btn:hover { background: #f2f6ff; color: var(--text); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(14,165,233,0.16), rgba(37,99,235,0.13));
+      color: var(--blue);
+    }
+    .main-area {
+      padding: 24px 28px 96px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .bottom-nav { display: none; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main-area { padding: 16px 14px 96px; }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255,255,255,0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        z-index: 40;
+      }
+      .bnav-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 52px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .bnav-btn.active { color: var(--blue); background: rgba(37,99,235,0.09); }
+    }
+
+    /* Cards & Grids */
+    .hero-banner {
+      border-radius: 26px;
+      padding: 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 52%, #7c3aed 100%);
+      box-shadow: 0 18px 36px rgba(37, 99, 235, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .hero-banner h1 { margin: 0 0 6px; font-size: 26px; }
+    .hero-banner p { margin: 0; opacity: 0.92; font-size: 15px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transition: transform .14s;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-2px); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e7eefb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky), var(--green));
+      transition: width .25s ease;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .chip {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .quiz-option.selected { border-color: var(--blue); background: #eff6ff; }
+    .quiz-option.correct { border-color: var(--green); background: #ecfdf5; color: #065f46; }
+    .quiz-option.wrong { border-color: var(--red); background: #fef2f2; color: #991b1b; }
+
+    .mono-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f1f5fe;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .calc-key {
+      min-height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .calc-key.op { background: #e0f2fe; color: #0369a1; }
+    .calc-key.eq { background: var(--blue); color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN (Имя и Фамилия без Gmail) -->
+<section id="auth-screen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-row">
+      <div class="brand-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="auth-title">StudyOS</h1>
+        <p class="auth-sub">Умная школа: 12 предметов, тесты, боты-помощники и шпаргалки</p>
+      </div>
+    </div>
+
+    <div style="background:#eef6ff;border:1px solid #cfe3ff;padding:12px 14px;border-radius:16px;font-size:13px;color:#1e40af;font-weight:600;">
+      Вход без Gmail, почты и паролей — просто укажи имя, фамилию и класс.
+    </div>
+
+    <label class="field-label" for="inp-first">Имя</label>
+    <input id="inp-first" class="input" type="text" placeholder="Например: Артём" />
+
+    <label class="field-label" for="inp-last">Фамилия</label>
+    <input id="inp-last" class="input" type="text" placeholder="Например: Сериков" />
+
+    <label class="field-label">Класс (1–11)</label>
+    <div id="grade-pills" class="grade-pills"></div>
+
+    <p id="auth-err" class="hidden" style="color:#dc2626;font-size:13px;font-weight:700;margin:10px 0 0;"></p>
+
+    <div style="margin-top:18px;">
+      <button id="btn-enter" class="btn btn-primary btn-block">Войти и учиться</button>
+    </div>
+
+    <div id="saved-box" class="hidden" style="margin-top:16px;">
+      <div class="field-label" style="margin-top:0;">Быстрый вход по сохранённому профилю:</div>
+      <div id="saved-list" class="saved-profiles"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN PLATFORM -->
+<section id="app-shell" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="brand-row" style="margin-bottom:8px;">
+      <div class="brand-logo" style="width:44px;height:44px;border-radius:14px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:18px;">StudyOS</div>
+        <div id="side-user" style="font-size:12px;color:var(--muted);font-weight:700;"></div>
+      </div>
+    </div>
+
+    <button class="nav-btn active" data-tab="home">Главная</button>
+    <button class="nav-btn" data-tab="study">Учёба (12 предметов)</button>
+    <button class="nav-btn" data-tab="tests">Библиотека тестов</button>
+    <button class="nav-btn" data-tab="bots">Боты-помощники (не ИИ)</button>
+    <button class="nav-btn" data-tab="cards">Карточки и формулы</button>
+    <button class="nav-btn" data-tab="tools">Инструменты и заметки</button>
+
+    <div style="margin-top:auto;">
+      <button id="btn-logout" class="btn btn-soft btn-block">Сменить ученика</button>
+    </div>
+  </aside>
+
+  <main id="main-content" class="main-area"></main>
+
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="home">Главная</button>
+    <button class="bnav-btn" data-tab="study">Учёба</button>
+    <button class="bnav-btn" data-tab="tests">Тесты</button>
+    <button class="bnav-btn" data-tab="bots">Боты</button>
+    <button class="bnav-btn" data-tab="tools">Ещё</button>
+  </nav>
+</section>
+
+<script>
+(function () {
+  const STORAGE_KEY = "studyos_web_v2";
+  const SUBJECTS = [
+    { id: "algebra", title: "Алгебра", color: "#2563eb", desc: "Уравнения, формулы, прогрессии и функции",
+      lessons: [
+        { id: "alg_1", grade: 7, title: "Линейные уравнения и их корни",
+          theory: "Линейное уравнение имеет вид ax + b = c. Перенесите свободные члены вправо со сменой знака и разделите обе части на коэффициент a (при a ≠ 0).",
+          practice: "Решите: 4x - 7 = 21 → 4x = 28 → x = 7.",
+          checkQ: "Чему равен корень уравнения 3x - 9 = 12?", checkOpts: ["5", "7", "9", "3"], checkAns: 1 },
+        { id: "alg_2", grade: 8, title: "Квадратные уравнения и дискриминант",
+          theory: "Для ax² + bx + c = 0 вычислите D = b² - 4ac. При D > 0 два корня: x = (-b ± √D)/(2a). По теореме Виета при a=1: x₁ + x₂ = -b, x₁·x₂ = c.",
+          practice: "x² - 5x + 6 = 0 → D = 25 - 24 = 1 → x₁ = 2, x₂ = 3.",
+          checkQ: "Сколько действительных корней имеет уравнение при D = 0?", checkOpts: ["0", "1", "2", "Бесконечно много"], checkAns: 1 },
+        { id: "alg_3", grade: 7, title: "Формулы сокращённого умножения",
+          theory: "(a + b)² = a² + 2ab + b², (a - b)² = a² - 2ab + b², a² - b² = (a - b)(a + b).",
+          practice: "99² = (100 - 1)² = 10000 - 200 + 1 = 9801.",
+          checkQ: "Чему равно (x + 5)²?", checkOpts: ["x² + 25", "x² + 5x + 25", "x² + 10x + 25", "x² - 10x + 25"], checkAns: 2 }
+      ]
+    },
+    { id: "geometry", title: "Геометрия", color: "#7c3aed", desc: "Треугольники, окружности, площади фигур",
+      lessons: [
+        { id: "geo_1", grade: 8, title: "Теорема Пифагора и прямоугольный треугольник",
+          theory: "В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c² = a² + b².",
+          practice: "Египетский треугольник со сторонами 3 и 4 имеет гипотенузу √(9 + 16) = 5.",
+          checkQ: "Катеты равны 6 и 8. Найдите гипотенузу.", checkOpts: ["10", "12", "14", "9"], checkAns: 0 },
+        { id: "geo_2", grade: 8, title: "Площадь треугольника, трапеции и круга",
+          theory: "S△ = ½·a·h; Sтрап = ½·(a + b)·h; Sкруга = πR²; длина окружности C = 2πR.",
+          practice: "Основания трапеции 6 и 10, высота 4 → S = (6+10)/2 · 4 = 32.",
+          checkQ: "Площадь треугольника с основанием 10 и высотой 6 равна:", checkOpts: ["60", "30", "16", "20"], checkAns: 1 }
+      ]
+    },
+    { id: "math", title: "Математика", color: "#0ea5e9", desc: "Дроби, проценты, пропорции, делимость",
+      lessons: [
+        { id: "math_1", grade: 6, title: "Проценты, скидки и пропорции",
+          theory: "1% = 0.01 числа. Чтобы найти p% от числа A, вычислите A · p / 100. В пропорции a:b = c:d произведение крайних равно произведению средних.",
+          practice: "25% от 240 равно 240 · 0.25 = 60.",
+          checkQ: "Товар стоил 800 тг и подешевел на 15%. Новая цена:", checkOpts: ["680 тг", "720 тг", "650 тг", "785 тг"], checkAns: 0 }
+      ]
+    },
+    { id: "physics", title: "Физика", color: "#f97316", desc: "Механика, электричество, оптика, энергия",
+      lessons: [
+        { id: "phys_1", grade: 8, title: "Закон Ома и электрические цепи",
+          theory: "Сила тока I = U / R, где U — напряжение (В), R — сопротивление (Ом). При последовательном соединении Rобщ = R₁ + R₂.",
+          practice: "При U = 12 В и R = 4 Ом сила тока I = 12 / 4 = 3 А.",
+          checkQ: "Единица измерения электрического сопротивления:", checkOpts: ["Ампер", "Вольт", "Ом", "Ватт"], checkAns: 2 },
+        { id: "phys_2", grade: 9, title: "Законы Ньютона и импульс",
+          theory: "Второй закон Ньютона: F = m · a. Импульс тела p = m · v. Кинетическая энергия E = mv²/2.",
+          practice: "Тело массой 2 кг с ускорением 5 м/с² испытывает силу F = 10 Н.",
+          checkQ: "Чему равна сила, сообщающая телу 4 кг ускорение 3 м/с²?", checkOpts: ["12 Н", "7 Н", "1.33 Н", "24 Н"], checkAns: 0 }
+      ]
+    },
+    { id: "chemistry", title: "Химия", color: "#10b981", desc: "Атомы, валентность, моли и реакции",
+      lessons: [
+        { id: "chem_1", grade: 8, title: "Количество вещества (моль) и pH",
+          theory: "Число молей n = m / M. В 1 моль содержится 6.02·10²³ частиц (число Авогадро). pH < 7 — кислая среда, pH = 7 — нейтральная, pH > 7 — щелочная.",
+          practice: "Молярная масса H₂O = 2·1 + 16 = 18 г/моль. В 36 г воды ровно 2 моль.",
+          checkQ: "Какова молярная масса CO₂ (C=12, O=16)?", checkOpts: ["28 г/моль", "44 г/моль", "32 г/моль", "16 г/моль"], checkAns: 1 }
+      ]
+    },
+    { id: "biology", title: "Биология", color: "#16a34a", desc: "Клетка, фотосинтез, генетика, анатомия",
+      lessons: [
+        { id: "bio_1", grade: 9, title: "Строение клетки и фотосинтез",
+          theory: "Митохондрии синтезируют АТФ (энергию клетки), рибосомы синтезируют белок, хлоропласты проводят фотосинтез: CO₂ + H₂O → глюкоза + O₂.",
+          practice: "Эритроциты переносят кислород при помощи белка гемоглобина.",
+          checkQ: "Какой органоид называют «энергетической станцией» клетки?", checkOpts: ["Рибосома", "Лизосома", "Митохондрия", "Вакуоль"], checkAns: 2 }
+      ]
+    },
+    { id: "history", title: "История", color: "#d97706", desc: "Древний мир, история Казахстана и Новое время",
+      lessons: [
+        { id: "hist_1", grade: 7, title: "Образование Казахского ханства и Шелковый путь",
+          theory: "Казахское ханство основано ханами Кереем и Жанибеком в 1465 году в Западном Жетысу (долина рек Чу и Талас). Великий Шелковый путь соединял Китай со Средиземноморьем.",
+          practice: "Столица Золотого человека — Иссыкский курган (сакская культура V–IV вв. до н.э.).",
+          checkQ: "Кто основал Казахское ханство в 1465 году?", checkOpts: ["Абылай хан", "Керей и Жанибек", "Тауке хан", "Касым хан"], checkAns: 1 }
+      ]
+    },
+    { id: "geography", title: "География", color: "#0284c7", desc: "Материки, климат, океаны и масштаб",
+      lessons: [
+        { id: "geo_phy_1", grade: 7, title: "Гидросфера, материки и координаты",
+          theory: "Экватор делит Землю на Северное и Южное полушария (0° широты). Самая высокая вершина — Эверест (8848 м), самая глубокая впадина — Марианский жёлоб.",
+          practice: "Масштаб 1:100 000 означает 1 см на карте = 1 км на местности.",
+          checkQ: "Какой океан является самым большим и глубоким?", checkOpts: ["Атлантический", "Индийский", "Тихий", "Северный Ледовитый"], checkAns: 2 }
+      ]
+    },
+    { id: "russian", title: "Русский язык", color: "#e11d48", desc: "Орфография, пунктуация и синтаксис",
+      lessons: [
+        { id: "rus_1", grade: 6, title: "Корни с чередованием и приставки",
+          theory: "В корнях -гар-/-гор- без ударения пишется О (загорать), в -лаг-/-лож- перед Г пишется А, перед Ж — О. Приставки на -з/-с зависят от звонкости/глухости следующей согласной.",
+          practice: "РаСписание (П глухая), раЗбудить (Б звонкая).",
+          checkQ: "В каком слове в корне пишется буква О?", checkOpts: ["Заг_релый", "Предл_гать", "Р_стительный", "К_саться"], checkAns: 0 }
+      ]
+    },
+    { id: "kazakh", title: "Қазақ тілі", color: "#0d9488", desc: "Сингармонизм, септіктер, сөз таптары",
+      lessons: [
+        { id: "kaz_1", grade: 6, title: "Жеті септік және үндестік заңы",
+          theory: "Қазақ тілінде 7 септік бар: Атау, Ілік (-ның/-нің), Барыс (-ға/-ге), Табыс (-ны/-ні), Жатыс (-да/-де), Шығыс (-дан/-ден), Көмектес (-мен/-бен).",
+          practice: "Мектеп (жіңішке сөз) + ке = мектепке (Барыс септік).",
+          checkQ: "Қазақ тілінде неше септік бар?", checkOpts: ["5", "6", "7", "8"], checkAns: 2 }
+      ]
+    },
+    { id: "english", title: "English", color: "#4f46e5", desc: "Времена глаголов, артикли и лексика",
+      lessons: [
+        { id: "eng_1", grade: 7, title: "Present Simple, Past Simple и Present Perfect",
+          theory: "Present Simple (V / V+s) — регулярные действия. Past Simple (V+ed / V₂) — завершённые действия в прошлом. Present Perfect (have/has + V₃) — результат к настоящему моменту.",
+          practice: "She goes to school every day. Yesterday she went to the library.",
+          checkQ: "Выберите правильную форму: She ____ in Astana since 2020.", checkOpts: ["lives", "has lived", "is living", "lived"], checkAns: 1 }
+      ]
+    },
+    { id: "informatics", title: "Информатика", color: "#059669", desc: "Системы счисления, логика и алгоритмы",
+      lessons: [
+        { id: "inf_1", grade: 8, title: "Двоичная система, биты и алгоритмы",
+          theory: "1 байт = 8 бит, 1 Кбайт = 1024 байта. Логическое И (AND) истинно только когда оба условия истинны. Для перевода в двоичную систему делите число на 2 и выписывайте остатки снизу вверх.",
+          practice: "25₁₀ = 11001₂ (16 + 8 + 1).",
+          checkQ: "Сколько бит содержится в 3 байтах?", checkOpts: ["16", "24", "32", "12"], checkAns: 1 }
+      ]
+    }
+  ];
+
+  const QUESTION_BANK = [
+    // Algebra
+    { s: "algebra", d: "easy", g: 7, q: "Решите уравнение 5x - 10 = 15", o: ["3", "5", "4", "25"], a: 1, exp: "5x = 25 → x = 5." },
+    { s: "algebra", d: "medium", g: 8, q: "Найдите дискриминант уравнения x² - 6x + 5 = 0", o: ["16", "36", "20", "11"], a: 0, exp: "D = (-6)² - 4·1·5 = 36 - 20 = 16." },
+    { s: "algebra", d: "hard", g: 9, q: "Сумма корней уравнения x² - 11x + 28 = 0 равна:", o: ["-11", "28", "11", "7"], a: 2, exp: "По теореме Виета x₁ + x₂ = -b/a = 11." },
+    { s: "algebra", d: "medium", g: 9, q: "Найдите 5-й член арифметической прогрессии: a₁ = 3, d = 4", o: ["15", "19", "23", "16"], a: 1, exp: "a₅ = 3 + 4·4 = 19." },
+    // Geometry
+    { s: "geometry", d: "easy", g: 7, q: "Чему равна сумма внутренних углов треугольника?", o: ["90°", "180°", "270°", "360°"], a: 1, exp: "Сумма углов любого треугольника всегда 180°." },
+    { s: "geometry", d: "medium", g: 8, q: "Найдите гипотенузу прямоугольного треугольника с катетами 5 и 12.", o: ["13", "17", "15", "14"], a: 0, exp: "√(5² + 12²) = √169 = 13." },
+    { s: "geometry", d: "hard", g: 9, q: "Площадь ромба с диагоналями 10 см и 14 см равна:", o: ["140 см²", "70 см²", "48 см²", "35 см²"], a: 1, exp: "S = (d₁·d₂)/2 = 140/2 = 70 см²." },
+    // Math
+    { s: "math", d: "easy", g: 5, q: "Чему равно 15% от 200?", o: ["20", "30", "25", "35"], a: 1, exp: "200 · 0.15 = 30." },
+    { s: "math", d: "medium", g: 6, q: "Найдите НОД чисел 24 и 36.", o: ["6", "12", "18", "4"], a: 1, exp: "Наибольший общий делитель 24 и 36 равен 12." },
+    { s: "math", d: "easy", g: 6, q: "Вычислите ¾ + ⅛:", o: ["⅞", "4/12", "5/8", "1"], a: 0, exp: "6/8 + 1/8 = 7/8." },
+    // Physics
+    { s: "physics", d: "easy", g: 7, q: "Какая величина измеряется в ньютонах (Н)?", o: ["Энергия", "Сила", "Мощность", "Давление"], a: 1, exp: "Ньютон — единица силы в системе СИ." },
+    { s: "physics", d: "medium", g: 8, q: "Чему равна сила тока при U = 24 В и R = 6 Ом?", o: ["4 А", "144 А", "18 А", "0.25 А"], a: 0, exp: "I = U / R = 24 / 6 = 4 А." },
+    { s: "physics", d: "hard", g: 9, q: "Кинетическая энергия тела массой 2 кг при скорости 6 м/с равна:", o: ["12 Дж", "36 Дж", "72 Дж", "18 Дж"], a: 1, exp: "E = mv²/2 = 2·36/2 = 36 Дж." },
+    // Chemistry
+    { s: "chemistry", d: "easy", g: 8, q: "Химический символ железа:", o: ["Ag", "Au", "Fe", "Cu"], a: 2, exp: "Fe — Ferrum (железо)." },
+    { s: "chemistry", d: "medium", g: 8, q: "Какой pH соответствует нейтральной среде (чистой воде)?", o: ["0", "5", "7", "14"], a: 2, exp: "Шкала pH: 7 — нейтральная, <7 — кислая, >7 — щелочная." },
+    { s: "chemistry", d: "hard", g: 9, q: "Сколько электронов у нейтрального атома углерода (№6)?", o: ["12", "6", "4", "8"], a: 1, exp: "Число электронов равно атомному номеру Z = 6." },
+    // Biology
+    { s: "biology", d: "easy", g: 6, q: "Какой газ поглощают растения при фотосинтезе?", o: ["Кислород", "Углекислый газ", "Азот", "Водород"], a: 1, exp: "Растения поглощают CO₂ и выделяют O₂." },
+    { s: "biology", d: "medium", g: 8, q: "Сколько камер в сердце человека?", o: ["2", "3", "4", "6"], a: 2, exp: "У млекопитающих 4-камерное сердце (2 предсердия, 2 желудочка)." },
+    { s: "biology", d: "hard", g: 10, q: "Сколько хромосом в соматической клетке человека?", o: ["23", "46", "48", "44"], a: 1, exp: "Диплоидный набор человека равен 46 хромосомам." },
+    // History
+    { s: "history", d: "easy", g: 6, q: "В каком году было основано Казахское ханство?", o: ["1395", "1465", "1511", "1723"], a: 1, exp: "Керей и Жанибек основали Казахское ханство в 1465 году." },
+    { s: "history", d: "medium", g: 8, q: "Кто автор свода законов «Жеті Жарғы»?", o: ["Абылай хан", "Тауке хан", "Есим хан", "Хакназар хан"], a: 1, exp: "Свод законов «Жеті Жарғы» создан при Тауке хане." },
+    { s: "history", d: "medium", g: 9, q: "В каком году состоялся первый полёт человека в космос?", o: ["1957", "1961", "1969", "1975"], a: 1, exp: "Юрий Гагарин совершил полёт 12 апреля 1961 года с Байконура." },
+    // Geography
+    { s: "geography", d: "easy", g: 6, q: "Самая длинная река в мире:", o: ["Волга", "Амазонка / Нил", "Иртыш", "Дунай"], a: 1, exp: "Нил и Амазонка — величайшие по длине реки Земли." },
+    { s: "geography", d: "medium", g: 7, q: "Самый сухой материк планеты:", o: ["Африка", "Австралия", "Южная Америка", "Евразия"], a: 1, exp: "Австралия — самый сухой материк." },
+    { s: "geography", d: "medium", g: 8, q: "Какое озеро является самым глубоким в мире?", o: ["Балхаш", "Байкал", "Виктория", "Каспийское"], a: 1, exp: "Глубина Байкала достигает 1642 м." },
+    // Russian
+    { s: "russian", d: "easy", g: 5, q: "Сколько гласных букв в русском алфавите?", o: ["6", "8", "10", "12"], a: 2, exp: "А, Е, Ё, И, О, У, Ы, Э, Ю, Я — 10 букв." },
+    { s: "russian", d: "medium", g: 7, q: "Укажите слово с приставкой С-:", o: ["Зделать", "Сделать", "Здание", "Здоровье"], a: 1, exp: "Приставки З- не бывает: пишется «сделать»." },
+    // Kazakh
+    { s: "kazakh", d: "easy", g: 5, q: "Қазақ әліпбиінде неше әріп бар?", o: ["33", "37", "42", "40"], a: 2, exp: "Қазақ кирилл әліпбиінде 42 әріп бар." },
+    { s: "kazakh", d: "medium", g: 7, q: "«Кітап» сөзіне Көмектес септік жалғауын табыңыз:", o: ["кітапқа", "кітаппен", "кітаптан", "кітапта"], a: 1, exp: "Қатаң дыбыстан кейін -пен жалғанады: кітаппен." },
+    // English
+    { s: "english", d: "easy", g: 5, q: "Choose the plural of 'child':", o: ["childs", "children", "childrens", "childes"], a: 1, exp: "Irregular plural noun: child → children." },
+    { s: "english", d: "medium", g: 7, q: "He ____ football every Sunday.", o: ["play", "plays", "playing", "is play"], a: 1, exp: "Present Simple with 3rd person singular (he) takes -s." },
+    // Informatics
+    { s: "informatics", d: "easy", g: 7, q: "Переведите число 10 из десятичной системы в двоичную:", o: ["1010", "1100", "1001", "1110"], a: 0, exp: "10 = 8 + 2 = 1010₂." },
+    { s: "informatics", d: "medium", g: 8, q: "Сколько байт в 2 килобайтах?", o: ["2000", "2048", "1024", "4096"], a: 1, exp: "1 Кбайт = 1024 байта, поэтому 2 Кбайта = 2048 байт." }
+  ];
+
+  const FLASHCARDS = [
+    { s: "Алгебра", q: "Формула дискриминанта?", a: "D = b² - 4ac" },
+    { s: "Алгебра", q: "Разность квадратов a² - b²?", a: "(a - b)(a + b)" },
+    { s: "Геометрия", q: "Теорема Пифагора?", a: "c² = a² + b²" },
+    { s: "Геометрия", q: "Площадь круга?", a: "S = π · R²" },
+    { s: "Физика", q: "Второй закон Ньютона?", a: "F = m · a" },
+    { s: "Физика", q: "Закон Ома для участка цепи?", a: "I = U / R" },
+    { s: "Химия", q: "Число Авогадро?", a: "Nₐ ≈ 6.02 · 10²³ моль⁻¹" },
+    { s: "Биология", q: "Главная энергетическая молекула клетки?", a: "АТФ (синтезируется в митохондриях)" },
+    { s: "История", q: "Год образования Казахского ханства?", a: "1465 год (Керей и Жанибек)" },
+    { s: "Информатика", q: "Сколько бит в 1 байте?", a: "8 бит" },
+    { s: "Қазақ тілі", q: "Сколько падежей (септік) в казахском?", a: "7: Атау, Ілік, Барыс, Табыс, Жатыс, Шығыс, Көмектес" },
+    { s: "English", q: "Three forms of 'go'?", a: "go — went — gone" }
+  ];
+
+  const FORMULAS = [
+    { s: "Алгебра", t: "Корни квадратного уравнения", f: "D = b² - 4ac;  x₁,₂ = (-b ± √D) / (2a)", n: "Работает для любого уравнения вида ax² + bx + c = 0" },
+    { s: "Алгебра", t: "Арифметическая прогрессия", f: "aₙ = a₁ + (n-1)d;  Sₙ = (a₁ + aₙ)·n / 2", n: "d — разность прогрессии" },
+    { s: "Геометрия", t: "Площади основных фигур", f: "S△ = ½ah;  Sпаралл = ah;  Sтрап = ½(a+b)h", n: "Высота h перпендикулярна основанию" },
+    { s: "Физика", t: "Кинематика и динамика", f: "v = s/t;  s = v₀t + at²/2;  F = ma;  Eк = mv²/2", n: "Все величины переводятся в СИ (м, с, кг)" },
+    { s: "Физика", t: "Электричество", f: "I = U/R;  P = U·I;  Q = I²Rt", n: "Мощность в Ваттах, теплота в Джоулях" },
+    { s: "Химия", t: "Расчёты по молям", f: "n = m / M = V / Vₘ (22.4 л/моль при н.у.)", n: "n — количество вещества в моль" },
+    { s: "Информатика", t: "Объём информации", f: "N = 2ⁱ;  I = K · i", n: "N — мощность алфавита, i — вес 1 символа" }
+  ];
+
+  const ELEMENTS = [
+    { z: 1, sym: "H", name: "Водород", mass: "1.008", val: "I" },
+    { z: 6, sym: "C", name: "Углерод", mass: "12.011", val: "II, IV" },
+    { z: 7, sym: "N", name: "Азот", mass: "14.007", val: "III, V" },
+    { z: 8, sym: "O", name: "Кислород", mass: "15.999", val: "II" },
+    { z: 11, sym: "Na", name: "Натрий", mass: "22.990", val: "I" },
+    { z: 12, sym: "Mg", name: "Магний", mass: "24.305", val: "II" },
+    { z: 13, sym: "Al", name: "Алюминий", mass: "26.982", val: "III" },
+    { z: 16, sym: "S", name: "Сера", mass: "32.06", val: "II, IV, VI" },
+    { z: 17, sym: "Cl", name: "Хлор", mass: "35.45", val: "I, III, V, VII" },
+    { z: 20, sym: "Ca", name: "Кальций", mass: "40.078", val: "II" },
+    { z: 26, sym: "Fe", name: "Железо", mass: "55.845", val: "II, III" },
+    { z: 29, sym: "Cu", name: "Медь", mass: "63.546", val: "I, II" },
+    { z: 47, sym: "Ag", name: "Серебро", mass: "107.87", val: "I" },
+    { z: 79, sym: "Au", name: "Золото", mass: "196.97", val: "I, III" }
+  ];
+
+  function escHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeEval(expr) {
+    const tokens = [];
+    const s = expr.replace(/\s+/g, "");
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch >= "0" && ch <= "9") || ch === ".") {
+        let num = "";
+        while (i < s.length && ((s[i] >= "0" && s[i] <= "9") || s[i] === ".")) num += s[i++];
+        const v = Number(num);
+        if (!Number.isFinite(v)) throw new Error("bad number");
+        tokens.push({ t: "n", v });
+      } else if ("+-*/()".includes(ch)) {
+        tokens.push({ t: ch });
+        i++;
+      } else {
+        throw new Error("bad char");
+      }
+    }
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const parseExpr = () => {
+      let left = parseTerm();
+      while (peek() && (peek().t === "+" || peek().t === "-")) {
+        const op = tokens[pos++].t;
+        const right = parseTerm();
+        left = op === "+" ? left + right : left - right;
+      }
+      return left;
+    };
+    const parseTerm = () => {
+      let left = parseFactor();
+      while (peek() && (peek().t === "*" || peek().t === "/")) {
+        const op = tokens[pos++].t;
+        const right = parseFactor();
+        if (op === "/" && right === 0) throw new Error("div0");
+        left = op === "*" ? left * right : left / right;
+      }
+      return left;
+    };
+    const parseFactor = () => {
+      const tok = peek();
+      if (!tok) throw new Error("eof");
+      if (tok.t === "-") { pos++; return -parseFactor(); }
+      if (tok.t === "+") { pos++; return parseFactor(); }
+      if (tok.t === "(") {
+        pos++;
+        const v = parseExpr();
+        if (!peek() || peek().t !== ")") throw new Error("paren");
+        pos++;
+        return v;
+      }
+      if (tok.t === "n") { pos++; return tok.v; }
+      throw new Error("unexpected");
+    };
+    const res = parseExpr();
+    if (pos !== tokens.length || !Number.isFinite(res)) throw new Error("syntax");
+    return res;
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { activeId: null, profiles: {} };
+  }
+
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  let store = loadStore();
+  let selectedGrade = 8;
+  let currentTab = "home";
+  let studySubjectId = null;
+  let activeLessonId = null;
+  let lessonCheckResult = null;
+
+  let quizSession = null;
+  let cardIdx = 0;
+  let cardFlipped = false;
+  let cardKnown = 0;
+  let activeBot = "quad";
+  let timerSeconds = 25 * 60;
+  let timerPreset = 25;
+  let timerInterval = null;
+  let calcExpr = "";
+
+  function getActiveProfile() {
+    return store.activeId ? store.profiles[store.activeId] : null;
+  }
+
+  // Generate up to 200 unique Algebra questions dynamically
+  function generateAlgebraQuestions(topic, count) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      let prompt = "", ans = 0, exp = "";
+      if (topic === "linear" || (topic === "mix" && i % 4 === 0)) {
+        const a = (i % 7) + 2;
+        const x = (i % 19) - 5;
+        const b = ((i * 3) % 15) - 7;
+        const c = a * x + b;
+        prompt = `Решите уравнение: ${a}x ${b >= 0 ? "+ " + b : "- " + Math.abs(b)} = ${c}`;
+        ans = x;
+        exp = `${a}x = ${c - b} → x = ${x}`;
+      } else if (topic === "quad" || (topic === "mix" && i % 4 === 1)) {
+        const r1 = (i % 9) + 1;
+        const r2 = ((i >> 2) % 8) + 2;
+        const b = -(r1 + r2);
+        const c = r1 * r2;
+        prompt = `Найдите сумму корней: x² ${b >= 0 ? "+ " + b : "- " + Math.abs(b)}x + ${c} = 0`;
+        ans = r1 + r2;
+        exp = `По теореме Виета x₁ + x₂ = ${r1} + ${r2} = ${ans}`;
+      } else if (topic === "prog" || (topic === "mix" && i % 4 === 2)) {
+        const a1 = (i % 10) + 1;
+        const d = ((i >> 1) % 6) + 2;
+        const n = (i % 6) + 4;
+        ans = a1 + (n - 1) * d;
+        prompt = `Арифметическая прогрессия: a₁ = ${a1}, d = ${d}. Найдите a${n}.`;
+        exp = `a${n} = ${a1} + ${n - 1}·${d} = ${ans}`;
+      } else {
+        const k = (i % 12) + 2;
+        const m = ((i >> 1) % 9) + 3;
+        ans = k * k - m * m;
+        prompt = `Вычислите по разности квадратов: ${k}² - ${m}²`;
+        exp = `(${k} - ${m})(${k} + ${m}) = ${ans}`;
+      }
+      const optsSet = new Set([ans]);
+      let delta = 1;
+      while (optsSet.size < 4) {
+        optsSet.add(ans + (delta % 2 === 0 ? delta : -delta));
+        delta++;
+      }
+      const opts = Array.from(optsSet).sort(() => Math.random() - 0.5).map(String);
+      out.push({
+        s: "algebra", d: "medium", g: 8, q: prompt, o: opts, a: opts.indexOf(String(ans)), exp
+      });
+    }
+    return out;
+  }
+
+  function renderAuth() {
+    const authEl = document.getElementById("auth-screen");
+    const appEl = document.getElementById("app-shell");
+    const prof = getActiveProfile();
+    if (prof) {
+      authEl.classList.add("hidden");
+      appEl.classList.remove("hidden");
+      document.getElementById("side-user").textContent = `${prof.first} ${prof.last} • ${prof.grade} кл.`;
+      renderTab();
+      return;
+    }
+    appEl.classList.add("hidden");
+    authEl.classList.remove("hidden");
+
+    const pills = document.getElementById("grade-pills");
+    pills.innerHTML = "";
+    for (let g = 1; g <= 11; g++) {
+      const b = document.createElement("button");
+      b.className = "pill" + (g === selectedGrade ? " active" : "");
+      b.textContent = g;
+      b.onclick = () => { selectedGrade = g; renderAuth(); };
+      pills.appendChild(b);
+    }
+
+    const keys = Object.keys(store.profiles);
+    const savedBox = document.getElementById("saved-box");
+    const savedList = document.getElementById("saved-list");
+    if (keys.length > 0) {
+      savedBox.classList.remove("hidden");
+      savedList.innerHTML = "";
+      keys.forEach(k => {
+        const p = store.profiles[k];
+        const chip = document.createElement("button");
+        chip.className = "profile-chip";
+        chip.textContent = `${p.first} ${p.last} (${p.grade} кл.)`;
+        chip.onclick = () => { store.activeId = k; saveStore(); renderAuth(); };
+        savedList.appendChild(chip);
+      });
+    } else {
+      savedBox.classList.add("hidden");
+    }
+  }
+
+  document.getElementById("btn-enter").onclick = () => {
+    const first = document.getElementById("inp-first").value.trim();
+    const last = document.getElementById("inp-last").value.trim();
+    const err = document.getElementById("auth-err");
+    if (!first || !last) {
+      err.textContent = "Введите имя и фамилию для входа.";
+      err.classList.remove("hidden");
+      return;
+    }
+    err.classList.add("hidden");
+    const id = (first + "_" + last).toLowerCase().replace(/\s+/g, "_");
+    if (!store.profiles[id]) {
+      store.profiles[id] = {
+        id, first, last, grade: selectedGrade,
+        points: 0, completedLessons: [], lastLessonId: null,
+        quizHistory: [], notes: [], homework: [], calcHistory: []
+      };
+    } else {
+      store.profiles[id].grade = selectedGrade;
+    }
+    store.activeId = id;
+    saveStore();
+    renderAuth();
+  };
+
+  document.getElementById("btn-logout").onclick = () => {
+    store.activeId = null;
+    saveStore();
+    renderAuth();
+  };
+
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.onclick = () => {
+      currentTab = btn.getAttribute("data-tab");
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === currentTab);
+      });
+      renderTab();
+    };
+  });
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll("[data-tab]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === currentTab);
+    });
+    renderTab();
+  }
+
+  function renderTab() {
+    const root = document.getElementById("main-content");
+    const prof = getActiveProfile();
+    if (!prof) return;
+    if (currentTab === "home") renderHome(root, prof);
+    else if (currentTab === "study") renderStudy(root, prof);
+    else if (currentTab === "tests") renderTests(root, prof);
+    else if (currentTab === "bots") renderBots(root);
+    else if (currentTab === "cards") renderCardsAndFormulas(root);
+    else if (currentTab === "tools") renderTools(root, prof);
+  }
+
+  function renderHome(root, prof) {
+    const totalLessons = SUBJECTS.reduce((s, sub) => s + sub.lessons.length, 0);
+    const done = prof.completedLessons.length;
+    const avg = prof.quizHistory.length
+      ? Math.round(prof.quizHistory.reduce((s, q) => s + q.pct, 0) / prof.quizHistory.length)
+      : 0;
+
+    root.innerHTML = `
+      <div class="hero-banner">
+        <div>
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:8px;">
+            ${prof.grade} класс • Офлайн-доступ без Gmail
+          </span>
+          <h1>Привет, ${escHtml(prof.first)} ${escHtml(prof.last)}!</h1>
+          <p>Готов продолжать учёбу? Пройдено уроков: ${done} из ${totalLessons}, накоплено ${prof.points} баллов.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn" style="background:#fff;color:#1d4ed8;" id="go-continue">
+            ${prof.lastLessonId ? "Продолжить последний урок" : "Начать учёбу"}
+          </button>
+          <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;" id="go-blitz">Блиц-тест 20</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <div style="color:var(--muted);font-size:13px;font-weight:700;">Баллы знаний</div>
+          <div style="font-size:32px;font-weight:900;color:var(--blue);margin-top:4px;">${prof.points}</div>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);font-size:13px;font-weight:700;">Пройдено тестов</div>
+          <div style="font-size:32px;font-weight:900;color:var(--green);margin-top:4px;">${prof.quizHistory.length}</div>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);font-size:13px;font-weight:700;">Средняя точность</div>
+          <div style="font-size:32px;font-weight:900;color:var(--violet);margin-top:4px;">${avg}%</div>
+        </div>
+      </div>
+
+      <h2 style="margin:0 0 12px;">Быстрые разделы StudyOS</h2>
+      <div class="grid-3">
+        <div class="card clickable" data-jump="study">
+          <span class="badge" style="background:#dbeafe;color:#1d4ed8;">Учёба</span>
+          <h3 style="margin:10px 0 4px;">12 школьных предметов</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Теория, разборы задач и проверка знаний по урокам.</p>
+        </div>
+        <div class="card clickable" data-jump="tests">
+          <span class="badge" style="background:#ede9fe;color:#6d28d9;">Тесты</span>
+          <h3 style="margin:10px 0 4px;">Тесты + Алгебра до 200</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Случайный порядок, объяснение каждого ответа и история.</p>
+        </div>
+        <div class="card clickable" data-jump="bots">
+          <span class="badge" style="background:#d1fae5;color:#047857;">Боты (не ИИ)</span>
+          <h3 style="margin:10px 0 4px;">Пошаговые решатели</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Уравнения, системы счисления, геометрия и химия.</p>
+        </div>
+        <div class="card clickable" data-jump="cards">
+          <span class="badge" style="background:#ffedd5;color:#c2410c;">Шпаргалки</span>
+          <h3 style="margin:10px 0 4px;">Флеш-карточки и формулы</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Быстрое повторение правил перед контрольной.</p>
+        </div>
+        <div class="card clickable" data-jump="tools">
+          <span class="badge" style="background:#e0f2fe;color:#0369a1;">Инструменты</span>
+          <h3 style="margin:10px 0 4px;">Калькулятор, ДЗ, заметки</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Таймер Помодоро, таблица умножения и конвертер.</p>
+        </div>
+      </div>
+    `;
+
+    root.querySelector("#go-continue").onclick = () => {
+      if (prof.lastLessonId) {
+        const sub = SUBJECTS.find(s => s.lessons.some(l => l.id === prof.lastLessonId));
+        if (sub) { studySubjectId = sub.id; activeLessonId = prof.lastLessonId; }
+      }
+      switchTab("study");
+    };
+    root.querySelector("#go-blitz").onclick = () => {
+      startQuiz("all", "Блиц-марафон (20 вопросов)", 20);
+      switchTab("tests");
+    };
+    root.querySelectorAll("[data-jump]").forEach(el => {
+      el.onclick = () => switchTab(el.getAttribute("data-jump"));
+    });
+  }
+
+  function renderStudy(root, prof) {
+    if (activeLessonId) {
+      const sub = SUBJECTS.find(s => s.lessons.some(l => l.id === activeLessonId));
+      const les = sub.lessons.find(l => l.id === activeLessonId);
+      const isDone = prof.completedLessons.includes(les.id);
+      prof.lastLessonId = les.id;
+      saveStore();
+
+      root.innerHTML = `
+        <button class="btn btn-soft" id="back-sub">← К предмету «${sub.title}»</button>
+        <div class="card" style="margin-top:14px;">
+          <span class="badge" style="background:${sub.color}22;color:${sub.color};">${sub.title} • ${les.grade} класс</span>
+          <h1 style="margin:10px 0 6px;">${les.title}</h1>
+          <h3>Теоретический материал</h3>
+          <p style="line-height:1.65;font-size:15px;">${les.theory}</p>
+          <h3>Практический разбор</h3>
+          <div class="mono-box">${les.practice}</div>
+          <h3 style="margin-top:18px;">Быстрая проверка знаний</h3>
+          <p style="font-weight:700;">${les.checkQ}</p>
+          <div id="les-opts"></div>
+          <div id="les-fb" style="margin:10px 0;font-weight:700;"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn ${isDone ? "btn-soft" : "btn-green"}" id="btn-complete-les">
+              ${isDone ? "Урок уже пройден (+баллы получены)" : "Отметить урок пройденным (+25 баллов)"}
+            </button>
+            <button class="btn btn-primary" id="btn-les-test">Пройти тест по предмету</button>
+          </div>
+        </div>
+      `;
+      root.querySelector("#back-sub").onclick = () => { activeLessonId = null; lessonCheckResult = null; renderTab(); };
+      const optsEl = root.querySelector("#les-opts");
+      les.checkOpts.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.className = "quiz-option" + (lessonCheckResult === idx ? (idx === les.checkAns ? " correct" : " wrong") : "");
+        b.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+        b.onclick = () => { lessonCheckResult = idx; renderTab(); };
+        optsEl.appendChild(b);
+      });
+      if (lessonCheckResult !== null) {
+        root.querySelector("#les-fb").textContent = lessonCheckResult === les.checkAns
+          ? "Верно! Материал усвоен отлично."
+          : `Неточно. Правильный ответ: ${les.checkOpts[les.checkAns]}`;
+        root.querySelector("#les-fb").style.color = lessonCheckResult === les.checkAns ? "var(--green)" : "var(--red)";
+      }
+      root.querySelector("#btn-complete-les").onclick = () => {
+        if (!prof.completedLessons.includes(les.id)) {
+          prof.completedLessons.push(les.id);
+          prof.points += 25;
+          saveStore();
+          renderTab();
+        }
+      };
+      root.querySelector("#btn-les-test").onclick = () => {
+        startQuiz(sub.id, `Тест: ${sub.title}`, 10);
+        switchTab("tests");
+      };
+      return;
+    }
+
+    if (studySubjectId) {
+      const sub = SUBJECTS.find(s => s.id === studySubjectId);
+      const doneCnt = sub.lessons.filter(l => prof.completedLessons.includes(l.id)).length;
+      const pct = Math.round((doneCnt / sub.lessons.length) * 100);
+      root.innerHTML = `
+        <button class="btn btn-soft" id="back-all-sub">← Все 12 предметов</button>
+        <div class="card" style="margin-top:14px;">
+          <span class="badge" style="background:${sub.color}22;color:${sub.color};">${sub.title}</span>
+          <h1 style="margin:8px 0 4px;">${sub.title}</h1>
+          <p style="margin:0;color:var(--muted);">${sub.desc}</p>
+          <div style="margin-top:12px;font-weight:700;font-size:14px;">Прогресс: ${doneCnt} из ${sub.lessons.length} (${pct}%)</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <h2 style="margin:18px 0 12px;">Темы и уроки</h2>
+        <div class="grid-2" id="sub-lessons"></div>
+      `;
+      root.querySelector("#back-all-sub").onclick = () => { studySubjectId = null; renderTab(); };
+      const list = root.querySelector("#sub-lessons");
+      sub.lessons.forEach(les => {
+        const done = prof.completedLessons.includes(les.id);
+        const c = document.createElement("div");
+        c.className = "card clickable";
+        c.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge" style="background:#eef6ff;color:#1d4ed8;">${les.grade} класс</span>
+            <span class="badge" style="background:${done ? "#d1fae5" : "#f1f5f9"};color:${done ? "#047857" : "#475569"};">${done ? "Пройден" : "Открыть"}</span>
+          </div>
+          <h3 style="margin:10px 0 6px;">${les.title}</h3>
+          <p style="margin:0;color:var(--muted);font-size:13px;">${les.theory.slice(0, 95)}...</p>
+        `;
+        c.onclick = () => { activeLessonId = les.id; lessonCheckResult = null; renderTab(); };
+        list.appendChild(c);
+      });
+      return;
+    }
+
+    root.innerHTML = `
+      <h1 style="margin:0 0 6px;">Раздел «Учёба»</h1>
+      <p style="margin:0 0 16px;color:var(--muted);">Выбери любой из 12 школьных предметов, изучай теорию, практику и отмечай прогресс.</p>
+      <div class="grid-3" id="subjects-grid"></div>
+    `;
+    const grid = root.querySelector("#subjects-grid");
+    SUBJECTS.forEach(sub => {
+      const doneCnt = sub.lessons.filter(l => prof.completedLessons.includes(l.id)).length;
+      const pct = Math.round((doneCnt / sub.lessons.length) * 100);
+      const card = document.createElement("div");
+      card.className = "card clickable";
+      card.innerHTML = `
+        <span class="badge" style="background:${sub.color}22;color:${sub.color};">${sub.lessons.length} ур.</span>
+        <h3 style="margin:10px 0 4px;">${sub.title}</h3>
+        <p style="margin:0;color:var(--muted);font-size:13px;">${sub.desc}</p>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      `;
+      card.onclick = () => { studySubjectId = sub.id; renderTab(); };
+      grid.appendChild(card);
+    });
+  }
+
+  function startQuiz(subjectId, title, count, algebraTopic) {
+    let pool = [];
+    if (subjectId === "algebra" && algebraTopic) {
+      pool = generateAlgebraQuestions(algebraTopic, Math.min(200, count));
+    } else if (subjectId === "algebra") {
+      pool = [...QUESTION_BANK.filter(q => q.s === "algebra"), ...generateAlgebraQuestions("mix", Math.max(0, count - 4))];
+    } else if (subjectId === "all") {
+      pool = [...QUESTION_BANK, ...generateAlgebraQuestions("mix", 24)];
+    } else {
+      pool = QUESTION_BANK.filter(q => q.s === subjectId);
+      if (pool.length < count) {
+        pool = [...pool, ...QUESTION_BANK.filter(q => q.s !== subjectId)];
+      }
+    }
+    const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
+    quizSession = {
+      title, questions: shuffled, index: 0, selected: null, checked: false, score: 0, finished: false
+    };
+  }
+
+  function renderTests(root, prof) {
+    if (quizSession) {
+      if (quizSession.finished) {
+        const total = quizSession.questions.length;
+        const pct = Math.round((quizSession.score / total) * 100);
+        root.innerHTML = `
+          <div class="card" style="text-align:center;padding:30px;">
+            <span class="badge" style="background:#d1fae5;color:#047857;">Тест завершён</span>
+            <h1 style="margin:10px 0 6px;">Результат: ${quizSession.score} из ${total} (${pct}%)</h1>
+            <p style="color:var(--muted);">Тема: ${quizSession.title}</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+              <button class="btn btn-primary" id="q-retry">Пройти снова</button>
+              <button class="btn btn-soft" id="q-close">К библиотеке тестов</button>
+            </div>
+          </div>
+        `;
+        root.querySelector("#q-retry").onclick = () => {
+          startQuiz("all", quizSession.title, total);
+          renderTab();
+        };
+        root.querySelector("#q-close").onclick = () => { quizSession = null; renderTab(); };
+        return;
+      }
+
+      const q = quizSession.questions[quizSession.index];
+      const total = quizSession.questions.length;
+      const pct = Math.round(((quizSession.index + 1) / total) * 100);
+      root.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--blue);">${quizSession.title}</div>
+            <h2 style="margin:2px 0;">Вопрос ${quizSession.index + 1} из ${total}</h2>
+          </div>
+          <button class="btn btn-soft" id="q-exit">Закрыть</button>
+        </div>
+        <div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="card">
+          <h2 style="margin:0 0 16px;font-size:20px;">${q.q}</h2>
+          <div id="q-opts"></div>
+          <div id="q-exp"></div>
+          <div style="margin-top:14px;">
+            ${!quizSession.checked
+              ? `<button class="btn btn-primary btn-block" id="q-check" ${quizSession.selected === null ? "disabled" : ""}>Проверить ответ</button>`
+              : `<button class="btn btn-green btn-block" id="q-next">${quizSession.index + 1 < total ? "Следующий вопрос" : "Завершить тест"}</button>`}
+          </div>
+        </div>
+      `;
+      root.querySelector("#q-exit").onclick = () => { quizSession = null; renderTab(); };
+      const optsEl = root.querySelector("#q-opts");
+      q.o.forEach((opt, idx) => {
+        let cls = "quiz-option";
+        if (quizSession.checked) {
+          if (idx === q.a) cls += " correct";
+          else if (idx === quizSession.selected) cls += " wrong";
+        } else if (idx === quizSession.selected) {
+          cls += " selected";
+        }
+        const b = document.createElement("button");
+        b.className = cls;
+        b.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+        b.disabled = quizSession.checked;
+        b.onclick = () => { quizSession.selected = idx; renderTab(); };
+        optsEl.appendChild(b);
+      });
+      if (quizSession.checked) {
+        const ok = quizSession.selected === q.a;
+        root.querySelector("#q-exp").innerHTML = `
+          <div style="padding:12px 14px;border-radius:14px;background:${ok ? "#ecfdf5" : "#fef2f2"};margin-top:8px;">
+            <strong>${ok ? "Правильно!" : "Неверно. Ответ: " + q.o[q.a]}</strong><br/>
+            <span style="font-size:14px;">${q.exp}</span>
+          </div>
+        `;
+        root.querySelector("#q-next").onclick = () => {
+          if (quizSession.index + 1 < total) {
+            quizSession.index++;
+            quizSession.selected = null;
+            quizSession.checked = false;
+          } else {
+            quizSession.finished = true;
+            const p = Math.round((quizSession.score / total) * 100);
+            prof.points += quizSession.score * 5;
+            prof.quizHistory.unshift({ title: quizSession.title, score: quizSession.score, total, pct: p });
+            saveStore();
+          }
+          renderTab();
+        };
+      } else {
+        root.querySelector("#q-check").onclick = () => {
+          if (quizSession.selected === null) return;
+          quizSession.checked = true;
+          if (quizSession.selected === q.a) quizSession.score++;
+          renderTab();
+        };
+      }
+      return;
+    }
+
+    root.innerHTML = `
+      <h1 style="margin:0 0 6px;">Библиотека тестов</h1>
+      <p style="margin:0 0 16px;color:var(--muted);">Готовые вопросы по 12 предметам + генератор алгебры до 200 заданий на тему без повторов.</p>
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="card clickable" id="m-blitz"><span class="badge" style="background:#ffedd5;color:#c2410c;">Блиц</span><h3>20 вопросов</h3><p style="margin:0;font-size:13px;color:var(--muted);">Все предметы</p></div>
+        <div class="card clickable" id="m-exam"><span class="badge" style="background:#dbeafe;color:#1d4ed8;">Экзамен</span><h3>30 вопросов</h3><p style="margin:0;font-size:13px;color:var(--muted);">ЕНТ / ОГЭ микс</p></div>
+        <div class="card clickable" id="m-alg-200"><span class="badge" style="background:#ede9fe;color:#6d28d9;">Алгебра 200</span><h3>200 примеров</h3><p style="margin:0;font-size:13px;color:var(--muted);">Линейные уравнения</p></div>
+        <div class="card clickable" id="m-quad-200"><span class="badge" style="background:#d1fae5;color:#047857;">Алгебра 200</span><h3>200 примеров</h3><p style="margin:0;font-size:13px;color:var(--muted);">Теорема Виета</p></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="margin-top:0;">Запустить тест по предмету</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <select id="sel-subj" class="select" style="flex:1;min-width:200px;">
+            <option value="all">Все 12 предметов</option>
+            ${SUBJECTS.map(s => `<option value="${s.id}">${s.title}</option>`).join("")}
+          </select>
+          <select id="sel-cnt" class="select" style="width:160px;">
+            <option value="5">5 вопросов</option>
+            <option value="10" selected>10 вопросов</option>
+            <option value="20">20 вопросов</option>
+            <option value="50">50 вопросов (Алгебра)</option>
+            <option value="200">200 вопросов (Алгебра)</option>
+          </select>
+          <button class="btn btn-primary" id="btn-run-custom">Начать</button>
+        </div>
+      </div>
+
+      <h2>История результатов (${prof.quizHistory.length})</h2>
+      <div id="q-history"></div>
+    `;
+    root.querySelector("#m-blitz").onclick = () => { startQuiz("all", "Блиц 20", 20); renderTab(); };
+    root.querySelector("#m-exam").onclick = () => { startQuiz("all", "Экзамен 30", 30); renderTab(); };
+    root.querySelector("#m-alg-200").onclick = () => { startQuiz("algebra", "Алгебра: 200 линейных уравнений", 200, "linear"); renderTab(); };
+    root.querySelector("#m-quad-200").onclick = () => { startQuiz("algebra", "Алгебра: 200 квадратных уравнений", 200, "quad"); renderTab(); };
+    root.querySelector("#btn-run-custom").onclick = () => {
+      const s = root.querySelector("#sel-subj").value;
+      const c = Number(root.querySelector("#sel-cnt").value);
+      startQuiz(s, s === "all" ? "Смешанный тест" : SUBJECTS.find(x => x.id === s).title, c);
+      renderTab();
+    };
+    const histEl = root.querySelector("#q-history");
+    if (!prof.quizHistory.length) {
+      histEl.innerHTML = `<div class="card" style="color:var(--muted);">Пока нет пройденных тестов.</div>`;
+    } else {
+      histEl.innerHTML = prof.quizHistory.map(h => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div><strong>${h.title}</strong><div style="font-size:13px;color:var(--muted);">Верно: ${h.score} из ${h.total}</div></div>
+          <span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:15px;">${h.pct}%</span>
+        </div>
+      `).join("");
+    }
+  }
+
+  function renderBots(root) {
+    root.innerHTML = `
+      <h1 style="margin:0 0 6px;">Боты-помощники (без ИИ, офлайн)</h1>
+      <p style="margin:0 0 12px;color:var(--muted);">Быстрые математические и справочные боты работают прямо в браузере без интернета и без нейросетей.</p>
+      <div class="chip-row">
+        <button class="chip ${activeBot === "quad" ? "active" : ""}" data-b="quad">Бот: ax²+bx+c=0</button>
+        <button class="chip ${activeBot === "lin" ? "active" : ""}" data-b="lin">Бот: ax+b=c</button>
+        <button class="chip ${activeBot === "radix" ? "active" : ""}" data-b="radix">Бот: 2/8/10/16 СС</button>
+        <button class="chip ${activeBot === "geo" ? "active" : ""}" data-b="geo">Бот: Прямоуг. треугольник</button>
+        <button class="chip ${activeBot === "chem" ? "active" : ""}" data-b="chem">Бот: Химия элементов</button>
+      </div>
+      <div id="bot-body" class="card"></div>
+    `;
+    root.querySelectorAll("[data-b]").forEach(b => {
+      b.onclick = () => { activeBot = b.getAttribute("data-b"); renderTab(); };
+    });
+
+    const box = root.querySelector("#bot-body");
+    if (activeBot === "quad") {
+      box.innerHTML = `
+        <h3 style="margin-top:0;">Пошаговый решатель ax² + bx + c = 0</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <input id="qa" class="input" type="number" value="1" placeholder="a" />
+          <input id="qb" class="input" type="number" value="-5" placeholder="b" />
+          <input id="qc" class="input" type="number" value="6" placeholder="c" />
+        </div>
+        <div id="qout" class="mono-box" style="margin-top:12px;"></div>
+      `;
+      const calc = () => {
+        const a = parseFloat(box.querySelector("#qa").value);
+        const b = parseFloat(box.querySelector("#qb").value);
+        const c = parseFloat(box.querySelector("#qc").value);
+        const out = box.querySelector("#qout");
+        if (isNaN(a) || isNaN(b) || isNaN(c)) { out.textContent = "Введите числа a, b, c."; return; }
+        if (a === 0) { out.textContent = b === 0 ? "Вырожденное уравнение." : `Линейное уравнение: x = ${(-c / b).toFixed(4)}`; return; }
+        const D = b * b - 4 * a * c;
+        let msg = `1) D = (${b})² - 4·(${a})·(${c}) = ${D}\n`;
+        if (D > 0) {
+          const x1 = (-b - Math.sqrt(D)) / (2 * a);
+          const x2 = (-b + Math.sqrt(D)) / (2 * a);
+          msg += `2) D > 0 → два корня:\n   x₁ = ${x1.toFixed(4)}\n   x₂ = ${x2.toFixed(4)}`;
+        } else if (D === 0) {
+          msg += `2) D = 0 → один корень: x = ${(-b / (2 * a)).toFixed(4)}`;
+        } else {
+          msg += `2) D < 0 → действительных корней нет.`;
+        }
+        out.textContent = msg;
+      };
+      ["#qa", "#qb", "#qc"].forEach(id => box.querySelector(id).oninput = calc);
+      calc();
+    } else if (activeBot === "lin") {
+      box.innerHTML = `
+        <h3 style="margin-top:0;">Бот линейных уравнений: ax + b = c</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <input id="la" class="input" type="number" value="3" />
+          <input id="lb" class="input" type="number" value="-7" />
+          <input id="lc" class="input" type="number" value="11" />
+        </div>
+        <div id="lout" class="mono-box" style="margin-top:12px;"></div>
+      `;
+      const calc = () => {
+        const a = parseFloat(box.querySelector("#la").value);
+        const b = parseFloat(box.querySelector("#lb").value);
+        const c = parseFloat(box.querySelector("#lc").value);
+        const out = box.querySelector("#lout");
+        if (isNaN(a) || isNaN(b) || isNaN(c)) { out.textContent = "Введите a, b, c."; return; }
+        if (a === 0) { out.textContent = b === c ? "Любое число x." : "Решений нет."; return; }
+        out.textContent = `1) ${a}x = ${c} - (${b}) = ${c - b}\n2) x = ${(c - b) / a}`;
+      };
+      ["#la", "#lb", "#lc"].forEach(id => box.querySelector(id).oninput = calc);
+      calc();
+    } else if (activeBot === "radix") {
+      box.innerHTML = `
+        <h3 style="margin-top:0;">Бот систем счисления (Информатика)</h3>
+        <input id="rinp" class="input" type="number" value="42" min="0" />
+        <div id="rout" class="mono-box" style="margin-top:12px;"></div>
+      `;
+      const calc = () => {
+        const n = parseInt(box.querySelector("#rinp").value, 10);
+        const out = box.querySelector("#rout");
+        if (isNaN(n) || n < 0) { out.textContent = "Введите целое неотрицательное число."; return; }
+        let cur = n, steps = [];
+        if (cur === 0) steps.push("0 : 2 = 0 (ост. 0)");
+        while (cur > 0) { steps.push(`${cur} : 2 = ${Math.floor(cur / 2)} (ост. ${cur % 2})`); cur = Math.floor(cur / 2); }
+        out.textContent = `Двоичная (2): ${n.toString(2)}\nВосьмеричная (8): ${n.toString(8)}\nШестнадцатеричная (16): ${n.toString(16).toUpperCase()}\n\nДеление на 2:\n${steps.join("\n")}`;
+      };
+      box.querySelector("#rinp").oninput = calc;
+      calc();
+    } else if (activeBot === "geo") {
+      box.innerHTML = `
+        <h3 style="margin-top:0;">Бот прямоугольного треугольника (катеты a и b)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="ga" class="input" type="number" value="6" />
+          <input id="gb" class="input" type="number" value="8" />
+        </div>
+        <div id="gout" class="mono-box" style="margin-top:12px;"></div>
+      `;
+      const calc = () => {
+        const a = parseFloat(box.querySelector("#ga").value);
+        const b = parseFloat(box.querySelector("#gb").value);
+        const out = box.querySelector("#gout");
+        if (!(a > 0 && b > 0)) { out.textContent = "Введите положительные катеты."; return; }
+        const c = Math.sqrt(a * a + b * b);
+        const s = (a * b) / 2;
+        const p = a + b + c;
+        out.textContent = `Гипотенуза c = √(${a}² + ${b}²) = ${c.toFixed(4)}\nПлощадь S = ½·${a}·${b} = ${s}\nПериметр P = ${p.toFixed(4)}`;
+      };
+      ["#ga", "#gb"].forEach(id => box.querySelector(id).oninput = calc);
+      calc();
+    } else {
+      box.innerHTML = `
+        <h3 style="margin-top:0;">Химический бот-справочник</h3>
+        <input id="cinp" class="input" type="text" placeholder="Поиск: Fe, Кислород, 6..." />
+        <div id="cout" class="mono-box" style="margin-top:12px;"></div>
+      `;
+      const search = () => {
+        const q = box.querySelector("#cinp").value.trim().toLowerCase();
+        const found = ELEMENTS.filter(e => !q || e.sym.toLowerCase().includes(q) || e.name.toLowerCase().includes(q) || String(e.z) === q);
+        box.querySelector("#cout").textContent = found.length
+          ? found.map(e => `${e.sym} — ${e.name} (№${e.z}) | Ar = ${e.mass} | Валентность: ${e.val}`).join("\n")
+          : "Элемент не найден. Доступны: H, C, N, O, Na, Mg, Al, S, Cl, Ca, Fe, Cu, Ag, Au.";
+      };
+      box.querySelector("#cinp").oninput = search;
+      search();
+    }
+  }
+
+  function renderCardsAndFormulas(root) {
+    const fc = FLASHCARDS[cardIdx % FLASHCARDS.length];
+    root.innerHTML = `
+      <h1 style="margin:0 0 6px;">Флеш-карточки и Шпаргалки</h1>
+      <p style="margin:0 0 16px;color:var(--muted);">Переворачивай карточки для запоминания и держи все формулы под рукой.</p>
+      <div class="card clickable" id="fc-card" style="text-align:center;padding:34px 20px;margin-bottom:14px;background:${cardFlipped ? "#ecfdf5" : "#fff"};">
+        <span class="badge" style="background:#dbeafe;color:#1d4ed8;">${fc.s} • ${cardFlipped ? "ОТВЕТ" : "ВОПРОС"} (${cardIdx + 1}/${FLASHCARDS.length})</span>
+        <h2 style="margin:18px 0 8px;">${cardFlipped ? fc.a : fc.q}</h2>
+        <div style="font-size:13px;color:var(--muted);">Нажми на карточку, чтобы перевернуть • Выучено: ${cardKnown}</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:24px;">
+        <button class="btn btn-soft" style="flex:1;" id="fc-next">Следующая</button>
+        <button class="btn btn-green" style="flex:1;" id="fc-know">Знаю!</button>
+      </div>
+
+      <h2>Сборник формул по предметам</h2>
+      <div class="grid-2">
+        ${FORMULAS.map(f => `
+          <div class="card">
+            <span class="badge" style="background:#ede9fe;color:#6d28d9;">${f.s}</span>
+            <h3 style="margin:8px 0 6px;">${f.t}</h3>
+            <div class="mono-box">${f.f}</div>
+            <p style="margin:8px 0 0;font-size:13px;color:var(--muted);">${f.n}</p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    root.querySelector("#fc-card").onclick = () => { cardFlipped = !cardFlipped; renderTab(); };
+    root.querySelector("#fc-next").onclick = () => { cardIdx = (cardIdx + 1) % FLASHCARDS.length; cardFlipped = false; renderTab(); };
+    root.querySelector("#fc-know").onclick = () => { cardKnown++; cardIdx = (cardIdx + 1) % FLASHCARDS.length; cardFlipped = false; renderTab(); };
+  }
+
+  function renderTools(root, prof) {
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const secs = String(timerSeconds % 60).padStart(2, "0");
+
+    root.innerHTML = `
+      <h1 style="margin:0 0 14px;">Инструменты, заметки, ДЗ и таймер</h1>
+      <div class="grid-2">
+        <!-- Calculator -->
+        <div class="card">
+          <h3 style="margin-top:0;">Калькулятор</h3>
+          <input id="calc-disp" class="input" style="font-family:monospace;font-size:20px;font-weight:800;text-align:right;" value="${calcExpr}" placeholder="0" />
+          <div class="calc-grid" id="calc-keys"></div>
+          <div id="calc-res" style="margin-top:8px;font-size:14px;color:var(--blue);font-weight:700;"></div>
+        </div>
+
+        <!-- Timer -->
+        <div class="card" style="text-align:center;">
+          <h3 style="margin-top:0;">Таймер фокус-учёбы</h3>
+          <div style="font-size:46px;font-weight:900;font-family:monospace;color:var(--blue);margin:14px 0;">${mins}:${secs}</div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
+            <button class="chip ${timerPreset === 15 ? "active" : ""}" data-pre="15">15 мин</button>
+            <button class="chip ${timerPreset === 25 ? "active" : ""}" data-pre="25">25 мин</button>
+            <button class="chip ${timerPreset === 45 ? "active" : ""}" data-pre="45">45 мин</button>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="btn btn-green" id="tm-toggle">${timerInterval ? "Пауза" : "Старт"}</button>
+            <button class="btn btn-soft" id="tm-reset">Сброс</button>
+          </div>
+        </div>
+
+        <!-- Homework -->
+        <div class="card">
+          <h3 style="margin-top:0;">Планер ДЗ (${prof.homework.filter(h => !h.done).length} активных)</h3>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="hw-inp" class="input" placeholder="Новое задание (напр.: §12 Алгебра)" />
+            <button class="btn btn-primary" id="hw-add">+</button>
+          </div>
+          <div id="hw-list"></div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card">
+          <h3 style="margin-top:0;">Быстрые заметки (${prof.notes.length})</h3>
+          <input id="nt-title" class="input" placeholder="Заголовок конспекта" style="margin-bottom:8px;" />
+          <textarea id="nt-body" class="textarea" rows="2" placeholder="Текст заметки..."></textarea>
+          <button class="btn btn-violet btn-block" style="margin-top:8px;" id="nt-add">Сохранить заметку</button>
+          <div id="nt-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin-top:0;">Быстрая навигация</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-soft" id="open-cards-btn">Открыть флеш-карточки и формулы</button>
+          <button class="btn btn-soft" id="open-bots-btn">Открыть ботов-помощников</button>
+        </div>
+      </div>
+    `;
+
+    root.querySelector("#open-cards-btn").onclick = () => switchTab("cards");
+    root.querySelector("#open-bots-btn").onclick = () => switchTab("bots");
+
+    // Calculator keys
+    const keys = ["C", "(", ")", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "←", "="];
+    const kEl = root.querySelector("#calc-keys");
+    const disp = root.querySelector("#calc-disp");
+    keys.forEach(k => {
+      const b = document.createElement("button");
+      b.className = "calc-key" + ("/*-+".includes(k) ? " op" : k === "=" ? " eq" : "");
+      b.textContent = k;
+      b.onclick = () => {
+        if (k === "C") calcExpr = "";
+        else if (k === "←") calcExpr = calcExpr.slice(0, -1);
+        else if (k === "=") {
+          try {
+            const val = safeEval(calcExpr);
+            calcExpr = String(Math.round(val * 1e6) / 1e6);
+          } catch (e) { root.querySelector("#calc-res").textContent = "Проверьте выражение"; return; }
+        } else { calcExpr += k; }
+        disp.value = calcExpr;
+      };
+      kEl.appendChild(b);
+    });
+    disp.oninput = () => { calcExpr = disp.value; };
+
+    // Timer
+    root.querySelectorAll("[data-pre]").forEach(b => {
+      b.onclick = () => {
+        clearInterval(timerInterval); timerInterval = null;
+        timerPreset = Number(b.getAttribute("data-pre"));
+        timerSeconds = timerPreset * 60;
+        renderTab();
+      };
+    });
+    root.querySelector("#tm-toggle").onclick = () => {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      else {
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) timerSeconds--;
+          else { clearInterval(timerInterval); timerInterval = null; }
+          if (currentTab === "tools") renderTab();
+        }, 1000);
+      }
+      renderTab();
+    };
+    root.querySelector("#tm-reset").onclick = () => {
+      clearInterval(timerInterval); timerInterval = null;
+      timerSeconds = timerPreset * 60;
+      renderTab();
+    };
+
+    // Homework
+    root.querySelector("#hw-add").onclick = () => {
+      const v = root.querySelector("#hw-inp").value.trim();
+      if (!v) return;
+      prof.homework.unshift({ id: Date.now(), text: v, done: false });
+      saveStore();
+      renderTab();
+    };
+    const hwList = root.querySelector("#hw-list");
+    prof.homework.forEach(h => {
+      const row = document.createElement("div");
+      row.style = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);";
+      row.innerHTML = `<label style="display:flex;gap:8px;align-items:center;cursor:pointer;${h.done ? "text-decoration:line-through;color:var(--muted);" : ""}"><input type="checkbox" ${h.done ? "checked" : ""}/> ${escHtml(h.text)}</label><button class="chip" style="min-height:30px;padding:4px 10px;">×</button>`;
+      row.querySelector("input").onchange = () => { h.done = !h.done; saveStore(); renderTab(); };
+      row.querySelector("button").onclick = () => { prof.homework = prof.homework.filter(x => x.id !== h.id); saveStore(); renderTab(); };
+      hwList.appendChild(row);
+    });
+
+    // Notes
+    root.querySelector("#nt-add").onclick = () => {
+      const t = root.querySelector("#nt-title").value.trim();
+      const b = root.querySelector("#nt-body").value.trim();
+      if (!t && !b) return;
+      prof.notes.unshift({ id: Date.now(), title: t || "Заметка", body: b });
+      saveStore();
+      renderTab();
+    };
+    root.querySelector("#nt-list").innerHTML = prof.notes.map(n => `
+      <div style="background:#f8fbff;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;">
+        <strong>${escHtml(n.title)}</strong>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">${escHtml(n.body)}</div>
+      </div>
+    `).join("");
+  }
+
+  renderAuth();
+})();
+</script>
+</body>
+</html>

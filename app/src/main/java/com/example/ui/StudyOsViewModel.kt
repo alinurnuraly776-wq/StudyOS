@@ -19,7 +19,7 @@ import com.example.data.model.StudyNote
 import com.example.data.model.TaskPriority
 import com.example.data.model.UserProfile
 import com.example.data.repository.AiTutorRepository
-import com.example.data.repository.StudyRepository
+import com.example.data.repository.StudyDataRepository
 import com.example.data.repository.TutorChatTurn
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -68,7 +68,7 @@ sealed interface AiConnectionState {
 }
 
 class StudyOsViewModel(
-    private val repository: StudyRepository,
+    private val repository: StudyDataRepository,
     private val aiRepository: AiTutorRepository,
     private val currentUserId: String,
     defaultDisplayName: String
